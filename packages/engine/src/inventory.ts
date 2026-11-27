@@ -178,3 +178,32 @@ export function lowerOfCost(cost: Minor, comparison: Minor): { value: Minor; wri
   const value = Math.min(cost, comparison);
   return { value, writeDown: cost - value };
 }
+
+export type Misstatement = 'overstated' | 'understated' | 'no effect';
+
+/**
+ * Effects of an error in ending inventory (Module 8). An overstatement of
+ * ending inventory understates cost of goods sold, so net income and retained
+ * earnings are overstated this year. Next year beginning inventory is
+ * overstated, so the error reverses: by the end of next year retained earnings
+ * are correct again ("counterbalancing").
+ */
+export function endingInventoryErrorEffects(direction: 'overstated' | 'understated'): {
+  thisYear: { endingInventory: Misstatement; cogs: Misstatement; netIncome: Misstatement; retainedEarnings: Misstatement };
+  nextYear: { beginningInventory: Misstatement; cogs: Misstatement; netIncome: Misstatement; retainedEarnings: Misstatement };
+} {
+  const same = direction;
+  const opposite: Misstatement = direction === 'overstated' ? 'understated' : 'overstated';
+  return {
+    thisYear: { endingInventory: same, cogs: opposite, netIncome: same, retainedEarnings: same },
+    nextYear: { beginningInventory: same, cogs: same, netIncome: opposite, retainedEarnings: 'no effect' },
+  };
+}
+
+/** Inventory turnover = COGS ÷ average inventory; days in inventory = 365 ÷ turnover. Rounded to 2 and 1 decimals. */
+export function inventoryTurnover(cogs: Minor, beginning: Minor, ending: Minor): { turnover: number; days: number } {
+  const average = (beginning + ending) / 2;
+  if (average <= 0) throw new InventoryError('Average inventory must be positive.');
+  const turnover = cogs / average;
+  return { turnover: Math.round(turnover * 100) / 100, days: Math.round((365 / turnover) * 10) / 10 };
+}

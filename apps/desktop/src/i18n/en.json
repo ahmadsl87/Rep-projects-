@@ -18,6 +18,8 @@
     "open": "Open company file",
     "demo": "Explore the demo company",
     "demoHint": "Cedar Lane Pet Grooming: January transactions posted, month-end adjustments waiting as drafts.",
+    "demoMerch": "Explore the merchandising demo",
+    "demoMerchHint": "Summit Trail Outfitters, Inc.: a month of bills, invoices, payments and a return, with FIFO inventory.",
     "recent": "Recent company files",
     "learn": "Learn and practise",
     "learnHint": "Lessons, worked examples and auto-graded exercises for Modules 1–3. No company file needed.",

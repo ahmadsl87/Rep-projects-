@@ -1,6 +1,7 @@
 import type { ChartTemplateId } from '@ledgerlab/content';
 import type { AppDatabase, CompanyFile, Industry, LegalForm } from '@ledgerlab/db';
 import type { DraftEntry } from '@ledgerlab/engine';
+import type { DocumentScript } from '@ledgerlab/db';
 
 /** An open company. */
 export interface Session {
@@ -31,6 +32,8 @@ export interface NewCompanyOptions {
   /** Optional demo content: entries to post and entries to leave as drafts. */
   post?: readonly DraftEntry[];
   drafts?: readonly DraftEntry[];
+  /** Optional demo documents (contacts, items, bills, invoices…) posted through the forms' services. */
+  script?: DocumentScript;
 }
 
 export interface RecentFile {

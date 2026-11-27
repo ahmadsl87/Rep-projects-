@@ -120,6 +120,11 @@ export interface DocumentPreview {
   movements: { itemId: string; kind: Movement['kind']; qty: number | null; cost: Minor | null; lot: string | null; returnToVendor: boolean; lineIndex: number }[];
 }
 
+export interface MethodComparison {
+  rows: { item: Item; qty: number; results: Record<'fifo' | 'lifo' | 'wavg', { cogs: Minor; ending: Minor }> }[];
+  totals: Record<'fifo' | 'lifo' | 'wavg', { cogs: Minor; ending: Minor }>;
+}
+
 export interface OpenDocument {
   id: string;
   type: DocType;
@@ -257,6 +262,43 @@ export class MerchService {
       }
     }
     return out;
+  }
+
+  /**
+   * Module 8 what-if: cost of goods sold and ending inventory for each item
+   * under FIFO, LIFO and moving average, from the company's own purchases,
+   * sales, returns and discounts (perpetual system). Sales returns keep the
+   * cost recorded when they were posted.
+   */
+  async methodComparison(): Promise<MethodComparison> {
+    const docTypes = new Map((await this.db.driver.query<{ id: string; type: DocType }>('SELECT id, doc_type AS type FROM documents')).map((d) => [d.id, d.type]));
+    const methods = ['fifo', 'lifo', 'wavg'] as const;
+    const zero = () => ({ fifo: { cogs: 0, ending: 0 }, lifo: { cogs: 0, ending: 0 }, wavg: { cogs: 0, ending: 0 } });
+    const rows: MethodComparison['rows'] = [];
+    const totals = zero();
+    for (const item of (await this.items()).filter((i) => i.kind === 'inventory')) {
+      const { raw } = await this.movements(item.id);
+      if (raw.length === 0) continue;
+      const moves = raw.map(toMovement).map((m) => (m.kind === 'out' && !m.returnToVendor ? { id: m.id, kind: 'out' as const, qty: m.qty } : m));
+      const salesReturnIds = new Set(raw.filter((r) => r.kind === 'in' && docTypes.get(r.document_id) === 'credit_memo').map((r) => r.lot_id ?? r.id));
+      const results = zero();
+      let qty = 0;
+      for (const method of methods) {
+        const res = perpetual(method, moves);
+        let cogs = 0;
+        for (const m of moves) {
+          if (m.kind === 'out' && !m.returnToVendor) cogs += res.issued.get(m.id) ?? 0;
+          if (m.kind === 'in' && salesReturnIds.has(m.id)) cogs -= m.cost;
+          if (m.kind === 'cost_adjustment') cogs += res.adjustments.get(m.id)?.cogs ?? 0;
+        }
+        results[method] = { cogs, ending: res.onHand.cost };
+        totals[method].cogs += cogs;
+        totals[method].ending += res.onHand.cost;
+        qty = res.onHand.qty;
+      }
+      rows.push({ item, qty, results });
+    }
+    return { rows, totals };
   }
 
   // ── Documents ─────────────────────────────────────────────────────

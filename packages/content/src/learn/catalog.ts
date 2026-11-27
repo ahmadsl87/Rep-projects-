@@ -10,6 +10,7 @@ import { M4_EXERCISES, M4_LESSONS } from './m4';
 import { M5_EXERCISES, M5_LESSONS } from './m5';
 import { M6_EXERCISES, M6_LESSONS } from './m6';
 import { M7_EXERCISES, M7_LESSONS } from './m7';
+import { M8_EXERCISES, M8_LESSONS } from './m8';
 import { SERVICE_MONTH } from './practiceSet';
 import type { Exercise, LearnModule } from './types';
 
@@ -97,7 +98,16 @@ export const MODULES: LearnModule[] = [
     lessons: M7_LESSONS,
     exercises: M7_EXERCISES,
   },
-  planned('m8', '8', 'Inventories and cost of goods sold', 'Specific identification, FIFO, LIFO and average cost; lower of cost or NRV; inventory errors.', ['Cost flow methods', 'LCNRV'], 'M7'),
+  {
+    id: 'm8',
+    number: '8',
+    title: 'Inventories and cost of goods sold',
+    summary: 'Specific identification, FIFO, LIFO and average cost in periodic and perpetual systems; lower of cost and NRV; inventory errors and turnover.',
+    chapter: '8',
+    topics: ['Cost flow methods', 'Perpetual vs periodic costing', 'LCNRV', 'Inventory errors', 'Turnover'],
+    lessons: M8_LESSONS,
+    exercises: M8_EXERCISES,
+  },
   planned('m9', '9', 'Plant and intangible assets', 'Capitalization, depreciation methods, disposals, impairment and amortization.', ['Depreciation', 'Disposals'], 'M8'),
   planned('m10', '10', 'Liabilities', 'Current liabilities, payroll, notes, bonds, leases and contingencies.', ['Bonds', 'Payroll'], 'M9'),
   planned('m11', '11', 'Stockholders’ equity: paid-in capital', 'Issuing common and preferred stock, treasury stock and book value per share.', ['Stock issuance', 'Treasury stock'], 'M10'),

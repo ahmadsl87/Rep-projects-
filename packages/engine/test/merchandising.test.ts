@@ -188,3 +188,16 @@ describe('periodic posting rules', () => {
     expect(trialBalance(chart, book.entries, { asOf: '2026-12-31', kind: 'post_closing' }).temporaryAccountsWithBalance).toEqual([]);
   });
 });
+
+import { endingInventoryErrorEffects, inventoryTurnover } from '../src';
+
+describe('inventory errors and turnover', () => {
+  it('an overstated ending inventory reverses the next year', () => {
+    const e = endingInventoryErrorEffects('overstated');
+    expect(e.thisYear).toEqual({ endingInventory: 'overstated', cogs: 'understated', netIncome: 'overstated', retainedEarnings: 'overstated' });
+    expect(e.nextYear).toEqual({ beginningInventory: 'overstated', cogs: 'overstated', netIncome: 'understated', retainedEarnings: 'no effect' });
+  });
+  it('turnover 6 times, about 60.8 days', () => {
+    expect(inventoryTurnover($(300000), $(45000), $(55000))).toEqual({ turnover: 6, days: 60.8 });
+  });
+});

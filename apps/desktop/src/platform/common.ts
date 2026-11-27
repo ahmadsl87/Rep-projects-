@@ -1,5 +1,5 @@
 import { CHART_TEMPLATES } from '@ledgerlab/content';
-import { CompanyFile, inspectCompanyFile, type SqlDriver } from '@ledgerlab/db';
+import { CompanyFile, inspectCompanyFile, runDocumentScript, type SqlDriver } from '@ledgerlab/db';
 import { OpenError, type NewCompanyOptions } from './types';
 
 export const userName = (): string => 'student';
@@ -29,6 +29,7 @@ export async function createInDriver(driver: SqlDriver, options: NewCompanyOptio
     if (!r.ok) throw new Error(`Demo entry failed: ${r.errors.map((x) => x.message).join(' ')}`);
   }
   for (const d of options.drafts ?? []) await file.saveDraft(d);
+  if (options.script) await runDocumentScript(file, options.script);
   return file;
 }
 

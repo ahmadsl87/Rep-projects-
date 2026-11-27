@@ -1,4 +1,4 @@
-import { CEDAR_LANE, CHART_TEMPLATES, type ChartTemplateId } from '@ledgerlab/content';
+import { CEDAR_LANE, CHART_TEMPLATES, SUMMIT_TRAIL, type ChartTemplateId } from '@ledgerlab/content';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../components/Dialog';
@@ -47,6 +47,21 @@ export function StartScreen({ onLearn }: { onLearn: () => void }) {
       }),
     );
 
+  const demoMerch = () =>
+    run(() =>
+      platform.createCompany({
+        name: SUMMIT_TRAIL.name,
+        template: SUMMIT_TRAIL.chartTemplate,
+        legalForm: 'corporation',
+        industry: SUMMIT_TRAIL.industry,
+        currency: 'USD',
+        firstFiscalYearStart: SUMMIT_TRAIL.firstFiscalYearStart,
+        inventorySystem: SUMMIT_TRAIL.inventorySystem,
+        inventoryMethod: SUMMIT_TRAIL.inventoryMethod,
+        script: SUMMIT_TRAIL,
+      }),
+    );
+
   return (
     <main className="start">
       <div className="card start-card">
@@ -72,6 +87,10 @@ export function StartScreen({ onLearn }: { onLearn: () => void }) {
           <button className="choice" onClick={demo} disabled={busy}>
             <span className="ico"><Icon name="sparkle" /></span>
             <span><strong>{t('start.demo')}</strong><span className="muted small">{t('start.demoHint')}</span></span>
+          </button>
+          <button className="choice" onClick={demoMerch} disabled={busy}>
+            <span className="ico"><Icon name="sparkle" /></span>
+            <span><strong>{t('start.demoMerch')}</strong><span className="muted small">{t('start.demoMerchHint')}</span></span>
           </button>
           <button className="choice" onClick={onLearn} disabled={busy}>
             <span className="ico"><Icon name="learn" /></span>
