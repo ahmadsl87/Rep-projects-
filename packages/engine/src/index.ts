@@ -20,3 +20,5 @@ export * from './terms';
 export * from './documents';
 export * from './financialAssets';
 export * from './fixedAssets';
+export * from './tvm';
+export * from './liabilities';

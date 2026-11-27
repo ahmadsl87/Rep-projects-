@@ -12,6 +12,8 @@ import { M6_EXERCISES, M6_LESSONS } from './m6';
 import { M7_EXERCISES, M7_LESSONS } from './m7';
 import { M8_EXERCISES, M8_LESSONS } from './m8';
 import { M9_EXERCISES, M9_LESSONS } from './m9';
+import { M10_EXERCISES, M10_LESSONS } from './m10';
+import { APPA_EXERCISES, APPA_LESSONS } from './appA';
 import { SERVICE_MONTH } from './practiceSet';
 import type { Exercise, LearnModule } from './types';
 
@@ -119,12 +121,30 @@ export const MODULES: LearnModule[] = [
     lessons: M9_LESSONS,
     exercises: M9_EXERCISES,
   },
-  planned('m10', '10', 'Liabilities', 'Current liabilities, payroll, notes, bonds, leases and contingencies.', ['Bonds', 'Payroll'], 'M9'),
+  {
+    id: 'm10',
+    number: '10',
+    title: 'Liabilities',
+    summary: 'Current liabilities, notes payable, payroll, bonds with effective-interest amortization, installment notes, leases, contingencies and warranties.',
+    chapter: '10',
+    topics: ['Notes payable', 'Payroll', 'Bonds', 'Installment notes', 'Contingencies'],
+    lessons: M10_LESSONS,
+    exercises: M10_EXERCISES,
+  },
   planned('m11', '11', 'Stockholders’ equity: paid-in capital', 'Issuing common and preferred stock, treasury stock and book value per share.', ['Stock issuance', 'Treasury stock'], 'M10'),
   planned('m12', '12', 'Income and changes in retained earnings', 'Dividends, stock splits, discontinued operations, EPS and comprehensive income.', ['Dividends', 'EPS'], 'M10'),
   planned('m13', '13', 'Statement of cash flows', 'Indirect and direct methods, built from the company’s own transactions.', ['Indirect method', 'Direct method'], 'M11'),
   planned('m14', '14', 'Financial statement analysis', 'Horizontal and vertical analysis, and liquidity, profitability and solvency ratios.', ['Ratios', 'Trend analysis'], 'M11'),
-  planned('appA', 'A', 'Appendix: time value of money', 'Present and future values of single amounts and annuities, tied to notes and bonds.', ['PV/FV', 'Annuities'], 'M9'),
+  {
+    id: 'appA',
+    number: 'A',
+    title: 'Appendix: time value of money',
+    summary: 'Present and future values of single amounts and annuities, tied to loans, bonds and leases.',
+    chapter: 'Appendix',
+    topics: ['PV/FV', 'Annuities', 'Loan payments', 'Bond prices'],
+    lessons: APPA_LESSONS,
+    exercises: APPA_EXERCISES,
+  },
 ];
 
 export const moduleById = (id: string): LearnModule | undefined => MODULES.find((m) => m.id === id);

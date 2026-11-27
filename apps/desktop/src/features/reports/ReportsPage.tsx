@@ -14,11 +14,12 @@ import { Icon } from '../../components/Icon';
 import { formatDate, useMoney } from '../../lib/format';
 import { useCompanyInfo, useLedgerData } from '../../session/queries';
 import { AgingReport } from './AgingReport';
+import { SchedulesReport } from './SchedulesReport';
 
 type LedgerData = Awaited<ReturnType<import('@ledgerlab/db').CompanyFile['ledgerData']>>;
 import { Row, SectionRows, StatementFrame } from './StatementView';
 
-type Report = 'tb' | 'ws' | 'is' | 're' | 'bs' | 'ar';
+type Report = 'tb' | 'ws' | 'is' | 're' | 'bs' | 'ar' | 'sched';
 const REPORTS: [Report, string][] = [
   ['tb', 'Trial balance'],
   ['ws', 'Worksheet'],
@@ -26,6 +27,7 @@ const REPORTS: [Report, string][] = [
   ['re', 'Retained earnings'],
   ['bs', 'Balance sheet'],
   ['ar', 'A/R aging'],
+  ['sched', 'Schedules'],
 ];
 
 export function ReportsPage() {
@@ -65,7 +67,7 @@ export function ReportsPage() {
           <button key={id} className="tab" role="tab" aria-selected={report === id} onClick={() => setReport(id)}>{label}</button>
         ))}
       </div>
-      <div className="row wrap no-print">
+      {report !== 'sched' && <div className="row wrap no-print">
         {usesRange && <label className="field"><span>From</span><input className="input" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>}
         <label className="field"><span>{usesRange ? 'To' : 'As of'}</span><input className="input" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
         {report === 'tb' && (
@@ -85,8 +87,9 @@ export function ReportsPage() {
             </div>
           </div>
         )}
-      </div>
+      </div>}
 
+      {report === 'sched' && <SchedulesReport />}
       {to && report === 'tb' && <TrialBalanceReport data={data} company={info.name} asOf={to} kind={tbKind} periodStart={from} />}
       {to && from && report === 'ws' && <WorksheetReport data={data} company={info.name} from={from} to={to} />}
       {to && from && report === 'is' && <IncomeStatementReport data={data} company={info.name} from={from} to={to} format={isFormat} />}
