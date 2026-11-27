@@ -1,6 +1,6 @@
 import type { IconName } from '../components/Icon';
 
-export type ViewId = 'company' | 'journal' | 'ledger' | 'customers' | 'vendors' | 'inventory' | 'fixedAssets' | 'banking' | 'reports' | 'learn';
+export type ViewId = 'practice' | 'company' | 'journal' | 'ledger' | 'customers' | 'vendors' | 'inventory' | 'fixedAssets' | 'banking' | 'reports' | 'learn';
 
 export interface NavItem {
   id: ViewId;
@@ -8,6 +8,9 @@ export interface NavItem {
   /** Build step that delivers it, when not available yet. */
   comingIn?: string;
 }
+
+/** Shown above the others only in a practice-set company file. */
+export const PRACTICE_NAV: NavItem = { id: 'practice', icon: 'sparkle' };
 
 /** Same order as the specification's sidebar. */
 export const NAV: NavItem[] = [

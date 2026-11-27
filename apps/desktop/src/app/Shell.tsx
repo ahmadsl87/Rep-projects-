@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../components/Icon';
 import { useToast } from '../components/Toast';
@@ -11,7 +11,9 @@ import { ReportsPage } from '../features/reports/ReportsPage';
 import { ALT, useHotkey } from '../lib/shortcuts';
 import { useCompanyInfo, useLedgerData } from '../session/queries';
 import { useSession, useOpenSession } from '../session/SessionContext';
-import { NAV, type ViewId } from './nav';
+import { parsePracticeRef } from '@ledgerlab/content';
+import { PracticePage } from '../features/practice/PracticePage';
+import { NAV, PRACTICE_NAV, type ViewId } from './nav';
 import { SettingsDialog } from './SettingsDialog';
 import { ShortcutsDialog } from './ShortcutsDialog';
 
@@ -35,7 +37,14 @@ export function Shell() {
   const [view, setViewState] = useState<ViewId>(initialView);
   const [showSettings, setShowSettings] = useState(false);
   const [showKeys, setShowKeys] = useState(false);
-  const [journalTab, setJournalTab] = useState<'new' | 'list' | 'drafts'>('new');
+  const [journalTab, setJournalTab] = useState<'new' | 'adjust' | 'list' | 'drafts'>('new');
+
+  const practice = parsePracticeRef(info?.exerciseRef);
+  const practiceKey = info?.exerciseRef ?? null;
+  // Open a practice-set company on its workspace.
+  useEffect(() => {
+    if (practiceKey && parsePracticeRef(practiceKey)) setViewState('practice');
+  }, [practiceKey]);
 
   const setView = (v: ViewId) => {
     setViewState(v);
@@ -83,6 +92,21 @@ export function Shell() {
         return <ReportsPage />;
       case 'learn':
         return <LearnPage />;
+      case 'practice':
+        return practice ? (
+          <PracticePage
+            set={practice.set}
+            seed={practice.seed}
+            onNavigate={(v) => {
+              if (v === 'journal' || v === 'adjust') {
+                setJournalTab(v === 'adjust' ? 'adjust' : 'new');
+                setView('journal');
+              } else setView(v);
+            }}
+          />
+        ) : (
+          <CompanyPage onNavigate={setView} onBackup={backup} />
+        );
       default:
         return <ComingSoon view={view} />;
     }
@@ -95,6 +119,12 @@ export function Shell() {
           <img src="/icon.png" alt="" />
           <span>{t('app.name')}</span>
         </div>
+        {practice && (
+          <button className="nav-item" aria-current={view === 'practice' ? 'page' : undefined} onClick={() => setView('practice')}>
+            <Icon name={PRACTICE_NAV.icon} />
+            <span className="label">{t('nav.practice')}</span>
+          </button>
+        )}
         {NAV.map((n, i) => (
           <button key={n.id} className="nav-item" aria-current={view === n.id ? 'page' : undefined} onClick={() => setView(n.id)} title={`${t(`nav.${n.id}`)} (${ALT}+${(i + 1) % 10})`}>
             <Icon name={n.icon} />

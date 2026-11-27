@@ -91,6 +91,8 @@ export interface LearnModule {
   comingIn?: string;
   lessons: Lesson[];
   exercises: Exercise[];
+  /** Comprehensive practice sets run in a company file (count as case work). */
+  practiceSets?: import('./practiceSet').PracticeSet[];
 }
 
 // ── Responses (what the student submits) ──────────────────────────

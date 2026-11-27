@@ -13,3 +13,5 @@ export * from './statements/retainedEarnings';
 export * from './statements/balanceSheet';
 export * from './closing';
 export * from './book';
+export * from './adjustments';
+export * from './worksheet';

@@ -6,6 +6,9 @@
 import { M1_EXERCISES, M1_LESSONS } from './m1';
 import { M2_EXERCISES, M2_LESSONS } from './m2';
 import { M3_EXERCISES, M3_LESSONS } from './m3';
+import { M4_EXERCISES, M4_LESSONS } from './m4';
+import { M5_EXERCISES, M5_LESSONS } from './m5';
+import { SERVICE_MONTH } from './practiceSet';
 import type { Exercise, LearnModule } from './types';
 
 const planned = (id: LearnModule['id'], number: string, title: string, summary: string, topics: string[], comingIn: string): LearnModule => ({
@@ -51,8 +54,27 @@ export const MODULES: LearnModule[] = [
     lessons: M3_LESSONS,
     exercises: M3_EXERCISES,
   },
-  planned('m4', '4', 'Accruals and deferrals', 'Adjusting entries for prepaids, unearned revenue, accruals and depreciation; the adjusted trial balance.', ['Adjusting entries', 'Adjusted trial balance'], 'M4'),
-  planned('m5', '5', 'Reporting financial results', 'Preparing statements, closing entries, the post-closing trial balance and the worksheet.', ['Closing entries', 'Worksheet'], 'M4'),
+  {
+    id: 'm4',
+    number: '4',
+    title: 'Accruals and deferrals',
+    summary: 'Accrual accounting and the adjusting entries for prepaids, supplies, depreciation, unearned revenue and accruals.',
+    chapter: '4',
+    topics: ['Accrual vs cash basis', 'Deferrals', 'Accruals', 'Depreciation', 'Adjusted trial balance'],
+    lessons: M4_LESSONS,
+    exercises: M4_EXERCISES,
+  },
+  {
+    id: 'm5',
+    number: '5',
+    title: 'Reporting financial results',
+    summary: 'Statements from the adjusted trial balance, the classified balance sheet, closing entries, the post-closing trial balance and the worksheet, then a full practice set.',
+    chapter: '5',
+    topics: ['Classified balance sheet', 'Closing entries', 'Post-closing trial balance', 'Worksheet', 'Practice set'],
+    lessons: M5_LESSONS,
+    exercises: M5_EXERCISES,
+    practiceSets: [SERVICE_MONTH],
+  },
   planned('m6', '6', 'Merchandising activities', 'Perpetual and periodic systems, purchases, sales, returns, discounts, freight and gross profit.', ['Perpetual vs periodic', 'Gross profit'], 'M5'),
   planned('m7', '7', 'Financial assets', 'Cash, bank reconciliation, petty cash, marketable securities, receivables and notes.', ['Bank reconciliation', 'Allowance method'], 'M6'),
   planned('m8', '8', 'Inventories and cost of goods sold', 'Specific identification, FIFO, LIFO and average cost; lower of cost or NRV; inventory errors.', ['Cost flow methods', 'LCNRV'], 'M7'),

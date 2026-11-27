@@ -22,6 +22,10 @@ export interface NewCompanyOptions {
   industry: Industry;
   currency: 'USD' | 'LBP';
   firstFiscalYearStart: string;
+  /** Length of the first fiscal year in months (default 12). */
+  fiscalYearMonths?: number;
+  /** Set for practice-set companies, e.g. "ps:ps.service-month:1234". */
+  exerciseRef?: string;
   /** Optional demo content: entries to post and entries to leave as drafts. */
   post?: readonly DraftEntry[];
   drafts?: readonly DraftEntry[];

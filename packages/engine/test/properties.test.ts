@@ -15,6 +15,7 @@ import {
   retainedEarningsBalance,
   retainedEarningsStatement,
   trialBalance,
+  worksheet,
   type DraftEntry,
   type EntryType,
   type JournalLine,
@@ -155,6 +156,18 @@ describe('accounting invariants (property-based)', () => {
         expect(v.ok).toBe(true);
         const after = trialBalance(chart, book.entries, { asOf: '2026-12-31', kind: 'post_closing' });
         expect(after.rows.map((r) => [r.account.id, r.debit, r.credit])).toEqual(before.rows.map((r) => [r.account.id, r.debit, r.credit]));
+      }),
+      runs,
+    );
+  });
+
+  it('the worksheet always balances and its net income equals the income statement', () => {
+    fc.assert(
+      fc.property(fc.array(entryArb, { maxLength: 25 }), dateArb, (entries, asOf) => {
+        const list = bookWith(entries).entries;
+        const ws = worksheet(chart, list, { asOf, periodStart: '2026-01-01' });
+        expect(ws.balanced).toBe(true);
+        expect(ws.netIncome).toBe(incomeStatement(chart, list, { from: '2026-01-01', to: asOf }).netIncome);
       }),
       runs,
     );

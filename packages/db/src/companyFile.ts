@@ -59,6 +59,8 @@ export interface CompanyInfo {
   fiscalYearStartMonth: number;
   chartTemplate: string | null;
   isExercise: boolean;
+  /** Practice-set or exercise this company was created for, e.g. "ps:service-month:12345". */
+  exerciseRef: string | null;
   createdAt: string;
 }
 
@@ -79,10 +81,17 @@ export interface CreateCompanyOptions extends SessionOptions {
   inventorySystem?: CompanyInfo['inventorySystem'];
   inventoryMethod?: CompanyInfo['inventoryMethod'];
   isExercise?: boolean;
+  exerciseRef?: string;
   chartTemplate?: string;
   accounts: readonly AccountInput[];
-  /** First day of the first fiscal year (its month becomes the fiscal-year start month). */
+  /** First day of the first fiscal year. */
   firstFiscalYearStart: IsoDate;
+  /**
+   * Length of the first fiscal year in months (default 12). A business that
+   * starts mid-year has a short first year, e.g. 1 month for a company that
+   * starts on December 1 with a December 31 year end.
+   */
+  firstFiscalYearMonths?: number;
 }
 
 export interface DraftRecord {
@@ -275,7 +284,11 @@ export class CompanyFile {
       if (e instanceof ChartError) throw new CompanyFileError('INVALID_CHART', e.message);
       throw e;
     }
-    const { fiscalYear, periods } = makeFiscalYear(options.firstFiscalYearStart);
+    const months = options.firstFiscalYearMonths ?? 12;
+    if (!Number.isInteger(months) || months < 1 || months > 12) throw new CompanyFileError('BAD_FISCAL_YEAR', 'The first fiscal year must be 1 to 12 months long.');
+    const { fiscalYear, periods } = makeFiscalYear(options.firstFiscalYearStart, { months });
+    // The fiscal year *starts* in the month after the first year ends.
+    const startMonth = ((Number(options.firstFiscalYearStart.slice(5, 7)) - 1 + months) % 12) + 1;
     const at = file.now();
     const companyId = file.newId();
     const info = {
@@ -288,11 +301,11 @@ export class CompanyFile {
     const statements: SqlStatement[] = [
       {
         sql: `INSERT INTO company (id, name, legal_form, industry, currency, minor_units, inventory_system, inventory_method, framework,
-                fiscal_year_start_month, chart_template, is_exercise, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                fiscal_year_start_month, chart_template, is_exercise, exercise_ref, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         params: [
           companyId, info.name, info.legalForm, info.industry, info.currency, info.minorUnits,
           options.inventorySystem ?? 'perpetual', options.inventoryMethod ?? 'fifo', options.framework ?? 'us_gaap',
-          Number(options.firstFiscalYearStart.slice(5, 7)), options.chartTemplate ?? null, b(options.isExercise ?? false), at,
+          startMonth, options.chartTemplate ?? null, b(options.isExercise ?? false), options.exerciseRef ?? null, at,
         ],
       },
       ...accounts.map((a) => accountInsert(a, at)),
@@ -335,6 +348,7 @@ export class CompanyFile {
       fiscalYearStartMonth: r.fiscal_year_start_month as number,
       chartTemplate: (r.chart_template as string | null) ?? null,
       isExercise: r.is_exercise === 1,
+      exerciseRef: (r.exercise_ref as string | null) ?? null,
       createdAt: r.created_at as string,
     };
   }

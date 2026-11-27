@@ -4,10 +4,11 @@ import { useToast } from '../../components/Toast';
 import { ENTRY_TYPE_LABEL, formatDate, useMoney } from '../../lib/format';
 import { useCompanyMutation, useDrafts, useLedgerData } from '../../session/queries';
 import { useOpenSession } from '../../session/SessionContext';
+import { AdjustmentsWizard } from './AdjustmentsWizard';
 import { EntryForm, type DraftToEdit } from './EntryForm';
 import { JournalList } from './JournalList';
 
-type Tab = 'new' | 'list' | 'drafts';
+type Tab = 'new' | 'adjust' | 'list' | 'drafts';
 
 export function JournalPage({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
   const { data } = useLedgerData();
@@ -25,10 +26,12 @@ export function JournalPage({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void 
       </div>
       <div className="tabs" role="tablist">
         <button className="tab" role="tab" aria-selected={tab === 'new'} onClick={() => onTab('new')}>{editing ? 'Edit draft' : 'New entry'}</button>
+        <button className="tab" role="tab" aria-selected={tab === 'adjust'} onClick={() => onTab('adjust')}>Adjusting entries</button>
         <button className="tab" role="tab" aria-selected={tab === 'list'} onClick={() => onTab('list')}>General journal<span className="count">{data.entries.length}</span></button>
         <button className="tab" role="tab" aria-selected={tab === 'drafts'} onClick={() => onTab('drafts')}>Drafts<span className="count">{drafts.length}</span></button>
       </div>
       {tab === 'new' && <EntryForm chart={data.chart} periods={data.periods} editing={editing} onDone={() => setEditing(null)} />}
+      {tab === 'adjust' && <AdjustmentsWizard chart={data.chart} periods={data.periods} entries={data.entries} />}
       {tab === 'list' && <JournalList chart={data.chart} entries={data.entries} periods={data.periods} />}
       {tab === 'drafts' && (
         <DraftList

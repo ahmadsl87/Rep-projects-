@@ -5,6 +5,7 @@ import {
   incomeStatement,
   retainedEarningsStatement,
   trialBalance,
+  worksheet,
   type IncomeStatementFormat,
   type TrialBalanceKind,
 } from '@ledgerlab/engine';
@@ -16,9 +17,10 @@ import { useCompanyInfo, useLedgerData } from '../../session/queries';
 type LedgerData = Awaited<ReturnType<import('@ledgerlab/db').CompanyFile['ledgerData']>>;
 import { Row, SectionRows, StatementFrame } from './StatementView';
 
-type Report = 'tb' | 'is' | 're' | 'bs';
+type Report = 'tb' | 'ws' | 'is' | 're' | 'bs';
 const REPORTS: [Report, string][] = [
   ['tb', 'Trial balance'],
+  ['ws', 'Worksheet'],
   ['is', 'Income statement'],
   ['re', 'Retained earnings'],
   ['bs', 'Balance sheet'],
@@ -44,7 +46,7 @@ export function ReportsPage() {
   const [isFormat, setIsFormat] = useState<IncomeStatementFormat>('multi_step');
 
   if (!data || !info) return null;
-  const usesRange = report === 'is' || report === 're';
+  const usesRange = report === 'is' || report === 're' || report === 'ws';
 
   return (
     <div className="page">
@@ -84,6 +86,7 @@ export function ReportsPage() {
       </div>
 
       {to && report === 'tb' && <TrialBalanceReport data={data} company={info.name} asOf={to} kind={tbKind} periodStart={from} />}
+      {to && from && report === 'ws' && <WorksheetReport data={data} company={info.name} from={from} to={to} />}
       {to && from && report === 'is' && <IncomeStatementReport data={data} company={info.name} from={from} to={to} format={isFormat} />}
       {to && from && report === 're' && <RetainedEarningsReport data={data} company={info.name} from={from} to={to} />}
       {to && report === 'bs' && <BalanceSheetReport data={data} company={info.name} asOf={to} />}
@@ -190,5 +193,65 @@ function BalanceSheetReport({ data, company, asOf }: { data: LedgerData; company
         {bs.isBalanced ? <span className="badge ok">✓ Assets = Liabilities + Stockholders’ equity</span> : <span className="badge void">✗ Does not balance</span>}
       </div>
     </StatementFrame>
+  );
+}
+
+function WorksheetReport({ data, company, from, to }: { data: LedgerData; company: string; from: string; to: string }) {
+  const { fmt } = useMoney();
+  const ws = worksheet(data.chart, data.entries, { asOf: to, periodStart: from });
+  const cols = ['trialBalance', 'adjustments', 'adjusted', 'incomeStatement', 'balanceSheet'] as const;
+  const heads = ['Trial balance', 'Adjustments', 'Adjusted trial balance', 'Income statement', 'Balance sheet'];
+  const cell = (n: number) => (n ? fmt(n) : '');
+  const niDebitSide = ws.netIncome >= 0;
+  return (
+    <div className="card worksheet" aria-label="Worksheet">
+      <div className="statement-head" style={{ padding: '16px 16px 0' }}>
+        <div className="co">{company}</div>
+        <div className="title">Worksheet</div>
+        <div className="period">For the period {formatDate(from)} to {formatDate(to)}</div>
+      </div>
+      <div className="table-wrap">
+        <table className="grid ws-table">
+          <thead>
+            <tr><th rowSpan={2}>Account</th>{heads.map((h) => <th key={h} colSpan={2} className="ws-group">{h}</th>)}</tr>
+            <tr>{cols.flatMap((c) => [<th key={`${c}d`} className="num">Dr</th>, <th key={`${c}c`} className="num">Cr</th>])}</tr>
+          </thead>
+          <tbody>
+            {ws.rows.map((r) => (
+              <tr key={r.account.id}>
+                <td className="nowrap">{r.account.code} {r.account.name}</td>
+                {cols.flatMap((c) => [<td key={`${c}d`} className="num">{cell(r[c].debit)}</td>, <td key={`${c}c`} className="num">{cell(r[c].credit)}</td>])}
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Totals</td>
+              {cols.flatMap((c) => [<td key={`${c}d`} className="num">{fmt(ws.totals[c].debit)}</td>, <td key={`${c}c`} className="num">{fmt(ws.totals[c].credit)}</td>])}
+            </tr>
+            <tr>
+              <td>{niDebitSide ? 'Net income' : 'Net loss'}</td>
+              <td colSpan={6} />
+              <td className="num">{niDebitSide ? fmt(ws.netIncome) : ''}</td>
+              <td className="num">{niDebitSide ? '' : fmt(-ws.netIncome)}</td>
+              <td className="num">{niDebitSide ? '' : fmt(-ws.netIncome)}</td>
+              <td className="num" data-testid="ws-ni">{niDebitSide ? fmt(ws.netIncome) : ''}</td>
+            </tr>
+            <tr>
+              <td>Totals</td>
+              <td colSpan={6} />
+              <td className="num">{fmt(ws.finalTotals.incomeStatement.debit)}</td>
+              <td className="num">{fmt(ws.finalTotals.incomeStatement.credit)}</td>
+              <td className="num">{fmt(ws.finalTotals.balanceSheet.debit)}</td>
+              <td className="num">{fmt(ws.finalTotals.balanceSheet.credit)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div className="card-body">
+        {ws.balanced ? <span className="badge ok">✓ Every pair of columns balances</span> : <span className="badge void">✗ The columns do not balance</span>}{' '}
+        <span className="muted small">Adjustments are the entries of type Adjusting dated from {formatDate(from)}.</span>
+      </div>
+    </div>
   );
 }

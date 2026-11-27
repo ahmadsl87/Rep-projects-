@@ -18,6 +18,8 @@ export async function createInDriver(driver: SqlDriver, options: NewCompanyOptio
     accounts: template.accounts,
     chartTemplate: template.id,
     firstFiscalYearStart: options.firstFiscalYearStart,
+    ...(options.fiscalYearMonths !== undefined && { firstFiscalYearMonths: options.fiscalYearMonths }),
+    ...(options.exerciseRef !== undefined && { isExercise: true, exerciseRef: options.exerciseRef }),
     user: userName(),
   });
   for (const e of options.post ?? []) {

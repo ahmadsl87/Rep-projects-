@@ -19,8 +19,8 @@ const dollars = (minor: number) => (minor / 100).toFixed(2);
 test('course home lists all modules; locked ones say when they arrive', async ({ page }) => {
   await openLearn(page);
   await expect(page.locator('.module-card')).toHaveCount(15);
-  await expect(page.getByRole('button', { name: 'Module 4: Accruals and deferrals' })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Module 4: Accruals and deferrals' })).toContainText('Coming in M4');
+  await expect(page.getByRole('button', { name: 'Module 6: Merchandising activities' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Module 6: Merchandising activities' })).toContainText('Coming in M5');
 });
 
 test('equation visualizer and lesson completion update progress', async ({ page }) => {

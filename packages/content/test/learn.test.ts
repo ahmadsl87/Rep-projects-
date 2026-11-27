@@ -12,16 +12,18 @@ describe('catalog', () => {
     const ids = [...MODULES.map((m) => m.id), ...MODULES.flatMap((m) => m.lessons.map((l) => l.id)), ...exercises.map((e) => e.id)];
     expect(new Set(ids).size).toBe(ids.length);
   });
-  it('modules 1–3 are complete: lessons, guided and case exercises', () => {
-    for (const m of MODULES.slice(0, 3)) {
+  it('modules 1–5 are complete: lessons, guided and case exercises', () => {
+    for (const m of MODULES.slice(0, 5)) {
       expect(m.comingIn).toBeUndefined();
       expect(m.lessons.length).toBeGreaterThanOrEqual(3);
       expect(m.lessons.some((l) => l.kind === 'worked_example')).toBe(true);
       expect(m.exercises.filter((e) => e.stage === 'guided').length).toBeGreaterThanOrEqual(2);
-      expect(m.exercises.filter((e) => e.stage === 'case').length).toBeGreaterThanOrEqual(2);
+      // practice sets count as case work
+      expect(m.exercises.filter((e) => e.stage === 'case').length + (m.practiceSets?.length ?? 0)).toBeGreaterThanOrEqual(2);
       for (const e of m.exercises) expect(e.id.startsWith(`${m.id}.`)).toBe(true);
     }
-    for (const m of MODULES.slice(3)) expect(m.comingIn).toBeDefined();
+    for (const m of MODULES.slice(5)) expect(m.comingIn).toBeDefined();
+    expect(MODULES.find((m) => m.id === 'm5')?.practiceSets?.map((p) => p.id)).toEqual(['ps.service-month']);
   });
 });
 
@@ -128,7 +130,33 @@ describe('content details', () => {
   });
 });
 
+describe('module 4 omitted-adjustment effects agree with the lesson table', () => {
+  it('insurance expired forgotten: NI and assets overstated, liabilities unaffected', () => {
+    const ex = exercises.find((e) => e.id === 'm4.case.omitted')!;
+    for (const seed of SEEDS.slice(0, 60)) {
+      const inst = ex.build(seed);
+      if (inst.spec.kind !== 'classify') throw new Error('kind');
+      for (const it of inst.spec.items.filter((i) => i.text.includes('insurance policy'))) {
+        const expected = it.id.endsWith('-l') ? 'none' : 'over';
+        expect(it.correct, it.text).toBe(expected);
+      }
+      for (const it of inst.spec.items.filter((i) => i.text.includes('worked') && i.text.includes('payday'))) {
+        expect(it.correct, it.text).toBe(it.id.endsWith('-ni') ? 'over' : it.id.endsWith('-l') ? 'under' : 'none');
+      }
+    }
+  });
+});
+
 describe('moduleProgress', () => {
+  it('counts practice-set checkpoints as case work', () => {
+    const m5 = MODULES.find((m) => m.id === 'm5')!;
+    const done = { completed: new Set(m5.lessons.map((l) => l.id)), viewed: new Set(m5.lessons.map((l) => l.id)) };
+    const allEx = new Map(m5.exercises.map((e) => [e.id, { best: 1 }]));
+    expect(moduleProgress(m5, allEx, done).mastery).toBe('practiced'); // practice set not done yet
+    const withPs = new Map([...allEx, ...['cp1', 'cp2', 'cp3', 'cp4'].map((cp) => [`ps.service-month.${cp}`, { best: 1 }] as const)]);
+    expect(moduleProgress(m5, withPs, done)).toMatchObject({ mastery: 'mastered', percent: 1 });
+  });
+
   const m3 = MODULES.find((m) => m.id === 'm3')!;
   const none = { completed: new Set<string>(), viewed: new Set<string>() };
   it('moves from not started to mastered', () => {

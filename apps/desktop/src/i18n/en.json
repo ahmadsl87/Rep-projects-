@@ -1,6 +1,7 @@
 {
   "app": { "name": "LedgerLab", "tagline": "Learn financial accounting by keeping real books." },
   "nav": {
+    "practice": "Practice set",
     "company": "Company",
     "journal": "Journal",
     "ledger": "Ledger",

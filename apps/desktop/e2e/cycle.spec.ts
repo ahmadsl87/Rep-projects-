@@ -58,6 +58,8 @@ test('demo company: post adjustments, check statements, close the year', async (
   await expect(page.getByRole('dialog')).toContainText('net income of $4,010.00');
   await page.getByRole('button', { name: 'Post closing entries and close the year' }).click();
   await expect(page.getByText(/Fiscal year closed with 4 closing entries/)).toBeVisible();
+  await expect(page.getByTestId('pctb-debit')).toHaveText('34,450.00');
+  await page.getByRole('button', { name: 'Done' }).click();
 
   await reportTab(page, 'Trial balance');
   await page.getByLabel('As of').fill('2026-12-31');

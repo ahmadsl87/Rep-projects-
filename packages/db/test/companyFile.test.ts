@@ -33,6 +33,15 @@ describe('creating and opening a company file', () => {
     expect((await file.fiscalYears())[0]).toMatchObject({ startDate: '2026-07-01', endDate: '2027-06-30' });
   });
 
+  it('supports a short first fiscal year for a business that starts mid-year', async () => {
+    const { file } = await newCompany({ firstFiscalYearStart: '2026-12-01', firstFiscalYearMonths: 1, isExercise: true, exerciseRef: 'ps:test:7' });
+    expect(await file.fiscalYears()).toMatchObject([{ startDate: '2026-12-01', endDate: '2026-12-31' }]);
+    expect(await file.company()).toMatchObject({ fiscalYearStartMonth: 1, isExercise: true, exerciseRef: 'ps:test:7' });
+    await file.addFiscalYear('2027-01-01');
+    expect((await file.fiscalYears())[1]).toMatchObject({ startDate: '2027-01-01', endDate: '2027-12-31' });
+    await expect(newCompany({ firstFiscalYearMonths: 13 })).rejects.toMatchObject({ code: 'BAD_FISCAL_YEAR' });
+  });
+
   it('persists to disk and reopens with the same data', async () => {
     const path = join(tempDir(), 'cedar.llco');
     const { file } = await newCompany({ path });

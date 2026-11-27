@@ -34,11 +34,16 @@ export function moduleProgress(
   const guided = module.exercises.filter((e) => e.stage === 'guided');
   const cases = module.exercises.filter((e) => e.stage === 'case');
   const guidedBest = guided.map((e) => best(e.id));
-  const caseBest = cases.map((e) => best(e.id));
-  const parts = lessonsTotal + guided.length + cases.length;
+  // A practice set scores the average of its checkpoints' best results.
+  const practiceBest = (module.practiceSets ?? []).map((ps) => ps.checkpoints.reduce((sum, cp) => sum + best(`${ps.id}.${cp.id}`), 0) / ps.checkpoints.length);
+  const caseBest = [...cases.map((e) => best(e.id)), ...practiceBest];
+  const parts = lessonsTotal + guided.length + caseBest.length;
   const percent = parts === 0 ? 0 : (lessonsCompleted + guidedBest.reduce((s, b) => s + b, 0) + caseBest.reduce((s, b) => s + b, 0)) / parts;
 
-  const started = module.lessons.some((l) => lessons.viewed.has(l.id)) || module.exercises.some((e) => bestScores.has(e.id));
+  const started =
+    module.lessons.some((l) => lessons.viewed.has(l.id)) ||
+    module.exercises.some((e) => bestScores.has(e.id)) ||
+    (module.practiceSets ?? []).some((ps) => ps.checkpoints.some((cp) => bestScores.has(`${ps.id}.${cp.id}`)));
   const practiced = lessonsCompleted === lessonsTotal && guidedBest.every((b) => b >= MASTERY_THRESHOLD);
   const mastered = practiced && caseBest.every((b) => b >= MASTERY_THRESHOLD);
   const mastery: Mastery = parts === 0 || !started ? 'not_started' : mastered ? 'mastered' : practiced ? 'practiced' : 'learning';

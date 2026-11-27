@@ -1,4 +1,4 @@
-import { addDays, buildClosingEntries, type FiscalYear } from '@ledgerlab/engine';
+import { addDays, buildClosingEntries, trialBalance, type FiscalYear } from '@ledgerlab/engine';
 import { useState } from 'react';
 import { Dialog } from '../../components/Dialog';
 import { Icon } from '../../components/Icon';
@@ -87,14 +87,20 @@ function CloseYearDialog({ year, onClose }: { year: FiscalYear | null; onClose: 
   const { fmt } = useMoney();
   const label = useAccountLabel();
   const close = useCompanyMutation(() => session.file.closeFiscalYear(year!.id));
+  const [closedYear, setClosedYear] = useState<FiscalYear | null>(null);
   if (!data) return null;
-  const preview = year ? buildClosingEntries(data.chart, data.entries, { date: year.endDate }) : null;
+  const preview = year && !closedYear ? buildClosingEntries(data.chart, data.entries, { date: year.endDate }) : null;
+  const postClosing = closedYear ? trialBalance(data.chart, data.entries, { asOf: closedYear.endDate, kind: 'post_closing' }) : null;
+  const finish = () => {
+    setClosedYear(null);
+    onClose();
+  };
 
   const confirm = async () => {
     try {
       const posted = await close.mutateAsync(undefined);
       toast(`Fiscal year closed with ${posted.length} closing entr${posted.length === 1 ? 'y' : 'ies'}`);
-      onClose();
+      setClosedYear(year);
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e), 'error');
     }
@@ -105,9 +111,30 @@ function CloseYearDialog({ year, onClose }: { year: FiscalYear | null; onClose: 
       open={year !== null}
       wide
       title={`Close fiscal year ${year?.label ?? ''}`}
-      onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn btn-primary" onClick={() => void confirm()} disabled={close.isPending}>Post closing entries and close the year</button></>}
+      onClose={finish}
+      footer={
+        closedYear ? (
+          <button className="btn btn-primary" onClick={finish}>Done</button>
+        ) : (
+          <><button className="btn" onClick={finish}>Cancel</button><button className="btn btn-primary" onClick={() => void confirm()} disabled={close.isPending}>Post closing entries and close the year</button></>
+        )
+      }
     >
+      {postClosing && (
+        <div className="stack" aria-label="Post-closing trial balance">
+          <ul className="issues"><li className="issue ok"><Icon name="check" size={16} /><span>The year is closed. Here is the post-closing trial balance: only permanent accounts remain.</span></li></ul>
+          <table className="grid fixed">
+            <thead><tr><th>Post-closing trial balance, {formatDate(closedYear!.endDate)}</th><th className="num">Debit</th><th className="num">Credit</th></tr></thead>
+            <tbody>
+              {postClosing.rows.map((r) => (
+                <tr key={r.account.id}><td>{label(r.account)}</td><td className="num">{fmt(r.debit, { blankZero: true })}</td><td className="num">{fmt(r.credit, { blankZero: true })}</td></tr>
+              ))}
+            </tbody>
+            <tfoot><tr><td>Totals</td><td className="num" data-testid="pctb-debit">{fmt(postClosing.totalDebit)}</td><td className="num">{fmt(postClosing.totalCredit)}</td></tr></tfoot>
+          </table>
+          {postClosing.temporaryAccountsWithBalance.length === 0 ? <span className="badge ok">✓ Every temporary account is zero</span> : <span className="badge void">Temporary accounts still have balances</span>}
+        </div>
+      )}
       {preview && (
         <>
           <p>

@@ -1,5 +1,8 @@
 /** Learn: course home with progress, module pages, lessons and exercises. */
-import { exerciseById, moduleById, MODULES, moduleProgress, type LearnModule, type Lesson, type Mastery } from '@ledgerlab/content';
+import { exerciseById, moduleById, MODULES, moduleProgress, practiceRef, randomSeed, type LearnModule, type Lesson, type Mastery, type PracticeSet } from '@ledgerlab/content';
+import { Dialog } from '../../components/Dialog';
+import { useToast } from '../../components/Toast';
+import { useSession } from '../../session/SessionContext';
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { MoneyFormatOverride } from '../../lib/format';
@@ -184,7 +187,76 @@ function ModuleView({ module: m, go }: { module: LearnModule; go: (r: Route) => 
           ))}
         </section>
       </div>
+      {(m.practiceSets ?? []).map((ps) => (
+        <PracticeSetCard key={ps.id} set={ps} />
+      ))}
     </>
+  );
+}
+
+/** Start a practice set: creates a practice company file and opens it. */
+function PracticeSetCard({ set }: { set: PracticeSet }) {
+  const { platform, session, setSession, close } = useSession();
+  const { data: stats } = useLearnStats();
+  const toast = useToast();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const passed = set.checkpoints.filter((cp) => (stats?.get(`${set.id}.${cp.id}`)?.best ?? 0) === 1).length;
+
+  const start = async () => {
+    setConfirming(false);
+    setBusy(true);
+    try {
+      const seed = randomSeed();
+      const inst = set.build(seed);
+      if (session) await close();
+      const s = await platform.createCompany({
+        name: inst.company.name,
+        template: inst.company.chartTemplate,
+        legalForm: 'corporation',
+        industry: inst.company.industry,
+        currency: 'USD',
+        firstFiscalYearStart: inst.company.firstFiscalYearStart,
+        fiscalYearMonths: inst.company.firstFiscalYearMonths,
+        exerciseRef: practiceRef(set, seed),
+      });
+      if (s) setSession(s);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="card card-body stack" aria-label={set.title}>
+      <div className="row wrap">
+        <Icon name="sparkle" size={20} />
+        <h2>{set.title}</h2>
+        <span className="badge closing">Case · practice set</span>
+        <span className="spacer" />
+        <span className="small">{passed} of {set.checkpoints.length} checkpoints passed</span>
+      </div>
+      <p className="muted">{set.summary} It runs in its own company file with its own numbers, so your work is yours alone.</p>
+      <ol className="small" style={{ margin: 0, paddingInlineStart: 18 }}>
+        {set.checkpoints.map((cp) => (
+          <li key={cp.id}>{cp.title} {(stats?.get(`${set.id}.${cp.id}`)?.best ?? 0) === 1 ? '✓' : ''}</li>
+        ))}
+      </ol>
+      <div>
+        <button className="btn btn-primary" disabled={busy} onClick={() => (session ? setConfirming(true) : void start())}>
+          Start the practice set
+        </button>
+      </div>
+      <Dialog
+        open={confirming}
+        title="Start the practice set?"
+        onClose={() => setConfirming(false)}
+        footer={<><button className="btn" onClick={() => setConfirming(false)}>Cancel</button><button className="btn btn-primary" onClick={() => void start()}>Close company and start</button></>}
+      >
+        <p>This closes <strong>{session?.label}</strong> and creates a new practice company file.{platform.kind === 'browser' ? ' In the browser preview, back up the open company first if you want to keep it.' : ''}</p>
+      </Dialog>
+    </section>
   );
 }
 
