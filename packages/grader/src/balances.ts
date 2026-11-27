@@ -40,7 +40,7 @@ export function gradeBalances(expected: ReadonlyMap<string, Minor>, actual: Read
       continue;
     }
     const look = options.whereToLook?.get(id);
-    const where = look && look.length ? ` Transactions that affect it: ${look.join('; ')}.` : '';
+    const where = look && look.length ? ` Transactions that affect it: ${look.join('; ')}${look.at(-1)!.endsWith('…') ? '' : '.'}` : '';
     const reveal = options.revealExpected ?? true;
     const side = (n: Minor) => (n > 0 ? 'debit' : 'credit');
     if (e === 0) {

@@ -149,9 +149,12 @@ function buildService(seed: number): PracticeSetInstance {
   book.closeFiscalYear('FY2026');
   const postClosing = balances('post_closing');
 
+  // Keep descriptions short in feedback: cut at a word boundary, no trailing period.
   const short = (text: string) => {
     const t = text.replace(/\.$/, '');
-    return t.length > 70 ? `${t.slice(0, 67)}…` : t;
+    if (t.length <= 90) return t;
+    const cut = t.slice(0, 88);
+    return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,:;]$/, '')} …`;
   };
   const index = (items: PracticeItem[], label: string, into: Map<string, string[]>) => {
     for (const it of items) {
