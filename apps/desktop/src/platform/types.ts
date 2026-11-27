@@ -22,6 +22,8 @@ export interface NewCompanyOptions {
   industry: Industry;
   currency: 'USD' | 'LBP';
   firstFiscalYearStart: string;
+  inventorySystem?: 'perpetual' | 'periodic';
+  inventoryMethod?: 'fifo' | 'lifo' | 'wavg' | 'specific';
   /** Length of the first fiscal year in months (default 12). */
   fiscalYearMonths?: number;
   /** Set for practice-set companies, e.g. "ps:ps.service-month:1234". */

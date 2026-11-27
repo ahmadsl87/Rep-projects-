@@ -9,4 +9,5 @@ export * from './companyFile';
 export * from './appDatabase';
 export * from './migrations/app';
 export * from './inspect';
+export * from './merch';
 // NodeSqliteDriver is exported from "@ledgerlab/db/node" so the desktop UI bundle never imports node:sqlite.

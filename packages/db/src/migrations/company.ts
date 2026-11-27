@@ -215,6 +215,98 @@ CREATE TRIGGER trg_audit_no_delete BEFORE DELETE ON audit_log
 BEGIN SELECT RAISE(ABORT, 'AUDIT_APPEND_ONLY'); END;
 `;
 
-export const COMPANY_MIGRATIONS: readonly Migration[] = [{ version: 1, name: 'core ledger', sql: V1_CORE }];
+const V2_MERCH = /* sql */ `
+CREATE TABLE contacts (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('customer','vendor')),
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  email TEXT,
+  terms TEXT,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE items (
+  id TEXT PRIMARY KEY,
+  sku TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+  kind TEXT NOT NULL CHECK (kind IN ('inventory','service')),
+  sales_price_minor INTEGER CHECK (sales_price_minor >= 0),
+  revenue_account_id TEXT REFERENCES accounts(id),
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE documents (
+  id TEXT PRIMARY KEY,
+  doc_type TEXT NOT NULL CHECK (doc_type IN ('invoice','bill','receipt','payment','credit_memo','vendor_credit')),
+  doc_no TEXT NOT NULL,
+  doc_date TEXT NOT NULL,
+  contact_id TEXT NOT NULL REFERENCES contacts(id),
+  terms TEXT,
+  due_date TEXT,
+  freight_terms TEXT CHECK (freight_terms IS NULL OR freight_terms IN ('fob_shipping','fob_destination')),
+  freight_minor INTEGER NOT NULL DEFAULT 0 CHECK (freight_minor >= 0),
+  total_minor INTEGER NOT NULL CHECK (total_minor >= 0),
+  memo TEXT,
+  je_id TEXT NOT NULL REFERENCES journal_entries(id),
+  created_at TEXT NOT NULL,
+  UNIQUE (doc_type, doc_no)
+);
+CREATE INDEX ix_documents_contact ON documents(contact_id, doc_type);
+
+CREATE TABLE document_lines (
+  id TEXT PRIMARY KEY,
+  document_id TEXT NOT NULL REFERENCES documents(id),
+  line_no INTEGER NOT NULL,
+  item_id TEXT REFERENCES items(id),
+  account_id TEXT REFERENCES accounts(id),
+  description TEXT,
+  qty INTEGER,
+  unit_price_minor INTEGER,
+  amount_minor INTEGER NOT NULL,
+  cost_minor INTEGER,
+  source_line_id TEXT REFERENCES document_lines(id),
+  UNIQUE (document_id, line_no)
+);
+
+CREATE TABLE applications (
+  id TEXT PRIMARY KEY,
+  payment_doc_id TEXT NOT NULL REFERENCES documents(id),
+  target_doc_id TEXT NOT NULL REFERENCES documents(id),
+  amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+  discount_minor INTEGER NOT NULL DEFAULT 0 CHECK (discount_minor >= 0)
+);
+CREATE INDEX ix_applications_target ON applications(target_doc_id);
+
+CREATE TABLE inventory_movements (
+  id TEXT PRIMARY KEY,
+  seq INTEGER NOT NULL UNIQUE,
+  item_id TEXT NOT NULL REFERENCES items(id),
+  move_date TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('in','out','cost_adjustment')),
+  qty INTEGER,
+  cost_minor INTEGER,
+  lot_id TEXT,
+  return_to_vendor INTEGER NOT NULL DEFAULT 0,
+  document_id TEXT NOT NULL REFERENCES documents(id)
+);
+CREATE INDEX ix_movements_item ON inventory_movements(item_id, seq);
+
+-- Posted documents and their effects are permanent: correct them with a credit memo or vendor credit.
+CREATE TRIGGER trg_documents_immutable BEFORE UPDATE ON documents BEGIN SELECT RAISE(ABORT, 'DOC_IMMUTABLE'); END;
+CREATE TRIGGER trg_documents_no_delete BEFORE DELETE ON documents BEGIN SELECT RAISE(ABORT, 'DOC_IMMUTABLE'); END;
+CREATE TRIGGER trg_doc_lines_immutable BEFORE UPDATE ON document_lines BEGIN SELECT RAISE(ABORT, 'DOC_IMMUTABLE'); END;
+CREATE TRIGGER trg_doc_lines_no_delete BEFORE DELETE ON document_lines BEGIN SELECT RAISE(ABORT, 'DOC_IMMUTABLE'); END;
+CREATE TRIGGER trg_applications_immutable BEFORE UPDATE ON applications BEGIN SELECT RAISE(ABORT, 'DOC_IMMUTABLE'); END;
+CREATE TRIGGER trg_applications_no_delete BEFORE DELETE ON applications BEGIN SELECT RAISE(ABORT, 'DOC_IMMUTABLE'); END;
+CREATE TRIGGER trg_movements_immutable BEFORE UPDATE ON inventory_movements BEGIN SELECT RAISE(ABORT, 'DOC_IMMUTABLE'); END;
+CREATE TRIGGER trg_movements_no_delete BEFORE DELETE ON inventory_movements BEGIN SELECT RAISE(ABORT, 'DOC_IMMUTABLE'); END;
+`;
+
+export const COMPANY_MIGRATIONS: readonly Migration[] = [
+  { version: 1, name: 'core ledger', sql: V1_CORE },
+  { version: 2, name: 'customers, vendors, items, documents, inventory movements', sql: V2_MERCH },
+];
 
 export const COMPANY_SCHEMA_VERSION = COMPANY_MIGRATIONS.length;

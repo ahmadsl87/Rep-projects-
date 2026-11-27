@@ -19,8 +19,13 @@ const dollars = (minor: number) => (minor / 100).toFixed(2);
 test('course home lists all modules; locked ones say when they arrive', async ({ page }) => {
   await openLearn(page);
   await expect(page.locator('.module-card')).toHaveCount(15);
-  await expect(page.getByRole('button', { name: 'Module 6: Merchandising activities' })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Module 6: Merchandising activities' })).toContainText('Coming in M5');
+  // Modules not built yet are locked and say which step delivers them.
+  const locked = page.locator('.module-card.locked');
+  const lockedCount = await locked.count();
+  for (let i = 0; i < lockedCount; i++) {
+    await expect(locked.nth(i)).toBeDisabled();
+    await expect(locked.nth(i)).toContainText(/Coming in M\d+/);
+  }
 });
 
 test('equation visualizer and lesson completion update progress', async ({ page }) => {

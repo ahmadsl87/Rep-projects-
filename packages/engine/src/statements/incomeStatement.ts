@@ -59,7 +59,7 @@ export function incomeStatement(chart: Chart, entries: Iterable<ReportEntry>, op
   const section = (key: string, label: string, lines: StatementLine[]): StatementSection => ({ key, label, lines, total: sumLines(lines) });
 
   const revenue = section('revenue', 'Revenue', linesFor(['operating_revenue', 'contra_revenue']));
-  const cogs = section('cogs', 'Cost of goods sold', linesFor(['cogs']));
+  const cogs = section('cogs', 'Cost of goods sold', linesFor(['cogs', 'contra_cogs']));
   const opex = section('operating_expenses', 'Operating expenses', linesFor(['operating_expense']));
   const otherIncome = linesFor(['other_income', 'gain']);
   const otherExpense = linesFor(['other_expense', 'loss'], -1);
@@ -82,7 +82,7 @@ export function incomeStatement(chart: Chart, entries: Iterable<ReportEntry>, op
   } else {
     sections = [
       section('revenues_and_gains', 'Revenues and gains', linesFor(['operating_revenue', 'contra_revenue', 'other_income', 'gain'])),
-      section('expenses_and_losses', 'Expenses and losses', linesFor(['cogs', 'operating_expense', 'other_expense', 'loss', 'income_tax'])),
+      section('expenses_and_losses', 'Expenses and losses', linesFor(['cogs', 'contra_cogs', 'operating_expense', 'other_expense', 'loss', 'income_tax'])),
     ];
   }
 

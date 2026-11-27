@@ -18,6 +18,8 @@ export async function createInDriver(driver: SqlDriver, options: NewCompanyOptio
     accounts: template.accounts,
     chartTemplate: template.id,
     firstFiscalYearStart: options.firstFiscalYearStart,
+    ...(options.inventorySystem && { inventorySystem: options.inventorySystem }),
+    ...(options.inventoryMethod && { inventoryMethod: options.inventoryMethod }),
     ...(options.fiscalYearMonths !== undefined && { firstFiscalYearMonths: options.fiscalYearMonths }),
     ...(options.exerciseRef !== undefined && { isExercise: true, exerciseRef: options.exerciseRef }),
     user: userName(),

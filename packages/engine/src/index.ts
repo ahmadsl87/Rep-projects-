@@ -15,3 +15,6 @@ export * from './closing';
 export * from './book';
 export * from './adjustments';
 export * from './worksheet';
+export * from './inventory';
+export * from './terms';
+export * from './documents';

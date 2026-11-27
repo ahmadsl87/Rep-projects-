@@ -666,6 +666,24 @@ export class CompanyFile {
     return this.write(() => this.driver.run('VACUUM INTO ?', [path]));
   }
 
+  /**
+   * @internal Building blocks for feature services kept in their own files
+   * (merchandising, banking, …). They share this file's write queue, entry
+   * numbering, validation and audit chain.
+   */
+  internals() {
+    return {
+      driver: this.driver,
+      user: this.user,
+      now: this.now,
+      newId: this.newId,
+      write: <T>(fn: () => Promise<T>) => this.write(fn),
+      commit: (items: Parameters<CompanyFile['commitEntries']>[0], extra?: Parameters<CompanyFile['commitEntries']>[1]) => this.commitEntries(items, extra),
+      runBatch: (statements: SqlStatement[], audit: AuditWriter) => this.runBatch(statements, audit),
+      auditWriter: () => new AuditWriter(this.auditHead),
+    };
+  }
+
   async close(): Promise<void> {
     await this.writeQueue.catch(() => undefined);
     await this.driver.close();

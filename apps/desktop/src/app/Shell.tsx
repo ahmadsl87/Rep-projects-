@@ -13,6 +13,8 @@ import { useCompanyInfo, useLedgerData } from '../session/queries';
 import { useSession, useOpenSession } from '../session/SessionContext';
 import { parsePracticeRef } from '@ledgerlab/content';
 import { PracticePage } from '../features/practice/PracticePage';
+import { InventoryPage } from '../features/trade/InventoryPage';
+import { TradePage } from '../features/trade/TradePage';
 import { NAV, PRACTICE_NAV, type ViewId } from './nav';
 import { SettingsDialog } from './SettingsDialog';
 import { ShortcutsDialog } from './ShortcutsDialog';
@@ -92,6 +94,12 @@ export function Shell() {
         return <ReportsPage />;
       case 'learn':
         return <LearnPage />;
+      case 'customers':
+        return <TradePage key="customer" side="customer" />;
+      case 'vendors':
+        return <TradePage key="vendor" side="vendor" />;
+      case 'inventory':
+        return <InventoryPage />;
       case 'practice':
         return practice ? (
           <PracticePage

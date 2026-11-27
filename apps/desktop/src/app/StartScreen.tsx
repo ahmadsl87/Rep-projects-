@@ -114,6 +114,8 @@ function NewCompanyDialog({ open, onClose, onCreate }: { open: boolean; onClose:
   const [name, setName] = useState('');
   const [template, setTemplate] = useState<ChartTemplateId>('service');
   const [currency, setCurrency] = useState<'USD' | 'LBP'>('USD');
+  const [system, setSystem] = useState<'perpetual' | 'periodic'>('perpetual');
+  const [method, setMethod] = useState<'fifo' | 'lifo' | 'wavg' | 'specific'>('fifo');
   const [month, setMonth] = useState(1);
   const [year, setYear] = useState(2026);
   const valid = name.trim().length > 0;
@@ -127,6 +129,7 @@ function NewCompanyDialog({ open, onClose, onCreate }: { open: boolean; onClose:
       industry: template === 'service' ? 'service' : 'merchandising',
       currency,
       firstFiscalYearStart: `${year}-${String(month).padStart(2, '0')}-01`,
+      ...(template !== 'service' && { inventorySystem: system, inventoryMethod: method }),
     });
   };
 
@@ -176,6 +179,26 @@ function NewCompanyDialog({ open, onClose, onCreate }: { open: boolean; onClose:
             </select>
           </label>
         </div>
+        {template !== 'service' && (
+          <div className="form-grid">
+            <label className="field">
+              <span>Inventory system</span>
+              <select className="input" value={system} onChange={(e) => setSystem(e.target.value as 'perpetual' | 'periodic')}>
+                <option value="perpetual">Perpetual (cost recorded at each sale)</option>
+                <option value="periodic">Periodic (cost from a count at period end)</option>
+              </select>
+            </label>
+            <label className="field">
+              <span>Cost flow</span>
+              <select className="input" value={method} onChange={(e) => setMethod(e.target.value as typeof method)}>
+                <option value="fifo">FIFO</option>
+                <option value="lifo">LIFO</option>
+                <option value="wavg">Weighted (moving) average</option>
+                {system === 'perpetual' && <option value="specific">Specific identification</option>}
+              </select>
+            </label>
+          </div>
+        )}
         <button type="submit" hidden />
       </form>
     </Dialog>

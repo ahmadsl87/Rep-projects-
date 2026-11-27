@@ -8,6 +8,7 @@ import { M2_EXERCISES, M2_LESSONS } from './m2';
 import { M3_EXERCISES, M3_LESSONS } from './m3';
 import { M4_EXERCISES, M4_LESSONS } from './m4';
 import { M5_EXERCISES, M5_LESSONS } from './m5';
+import { M6_EXERCISES, M6_LESSONS } from './m6';
 import { SERVICE_MONTH } from './practiceSet';
 import type { Exercise, LearnModule } from './types';
 
@@ -75,7 +76,16 @@ export const MODULES: LearnModule[] = [
     exercises: M5_EXERCISES,
     practiceSets: [SERVICE_MONTH],
   },
-  planned('m6', '6', 'Merchandising activities', 'Perpetual and periodic systems, purchases, sales, returns, discounts, freight and gross profit.', ['Perpetual vs periodic', 'Gross profit'], 'M5'),
+  {
+    id: 'm6',
+    number: '6',
+    title: 'Merchandising activities',
+    summary: 'Perpetual and periodic systems, purchases, sales, returns, discounts, freight terms and gross profit, using real business forms.',
+    chapter: '6',
+    topics: ['Perpetual vs periodic', 'FOB terms', 'Discounts', 'Returns', 'Gross profit'],
+    lessons: M6_LESSONS,
+    exercises: M6_EXERCISES,
+  },
   planned('m7', '7', 'Financial assets', 'Cash, bank reconciliation, petty cash, marketable securities, receivables and notes.', ['Bank reconciliation', 'Allowance method'], 'M6'),
   planned('m8', '8', 'Inventories and cost of goods sold', 'Specific identification, FIFO, LIFO and average cost; lower of cost or NRV; inventory errors.', ['Cost flow methods', 'LCNRV'], 'M7'),
   planned('m9', '9', 'Plant and intangible assets', 'Capitalization, depreciation methods, disposals, impairment and amortization.', ['Depreciation', 'Disposals'], 'M8'),

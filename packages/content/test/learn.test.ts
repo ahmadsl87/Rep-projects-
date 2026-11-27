@@ -12,8 +12,8 @@ describe('catalog', () => {
     const ids = [...MODULES.map((m) => m.id), ...MODULES.flatMap((m) => m.lessons.map((l) => l.id)), ...exercises.map((e) => e.id)];
     expect(new Set(ids).size).toBe(ids.length);
   });
-  it('modules 1–5 are complete: lessons, guided and case exercises', () => {
-    for (const m of MODULES.slice(0, 5)) {
+  it('available modules are complete: lessons, guided and case exercises', () => {
+    for (const m of MODULES.filter((x) => !x.comingIn)) {
       expect(m.comingIn).toBeUndefined();
       expect(m.lessons.length).toBeGreaterThanOrEqual(3);
       expect(m.lessons.some((l) => l.kind === 'worked_example')).toBe(true);
@@ -22,7 +22,6 @@ describe('catalog', () => {
       expect(m.exercises.filter((e) => e.stage === 'case').length + (m.practiceSets?.length ?? 0)).toBeGreaterThanOrEqual(2);
       for (const e of m.exercises) expect(e.id.startsWith(`${m.id}.`)).toBe(true);
     }
-    for (const m of MODULES.slice(5)) expect(m.comingIn).toBeDefined();
     expect(MODULES.find((m) => m.id === 'm5')?.practiceSets?.map((p) => p.id)).toEqual(['ps.service-month']);
   });
 });

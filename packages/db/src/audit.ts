@@ -20,7 +20,10 @@ export type AuditAction =
   | 'period_close'
   | 'period_reopen'
   | 'period_lock'
-  | 'year_close';
+  | 'year_close'
+  | 'contact_add'
+  | 'item_add'
+  | 'document_post';
 
 export interface AuditRecord {
   seq: number;

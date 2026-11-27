@@ -61,6 +61,8 @@ export const SUBTYPES = {
   gain: s('revenue', 'credit', 'Gains', false, true),
   // expenses
   cogs: s('expense', 'debit', 'Cost of goods sold', false, true),
+  /** Periodic system: purchase returns and allowances, purchase discounts. */
+  contra_cogs: s('expense', 'credit', 'Contra cost of goods sold', true, true),
   operating_expense: s('expense', 'debit', 'Operating expenses', false, true),
   other_expense: s('expense', 'debit', 'Other expenses', false, true),
   loss: s('expense', 'debit', 'Losses', false, true),

@@ -253,7 +253,7 @@ function entryWarnings(entry: DraftEntry, accounts: readonly Account[]): Issue[]
         ),
       );
     }
-    if (!flipsAllowed && a.type === 'expense' && side === 'credit') {
+    if (!flipsAllowed && a.type === 'expense' && !a.isContra && side === 'credit') {
       out.push(
         warningIssue(
           'JE_EXPENSE_CREDITED',

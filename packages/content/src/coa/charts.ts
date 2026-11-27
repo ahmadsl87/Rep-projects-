@@ -90,11 +90,7 @@ const SERVICE_ONLY: Seed[] = [
   a('service_revenue', '4010', 'Service Revenue', 'operating_revenue'),
 ];
 
-/**
- * Perpetual-system merchandising accounts. Periodic-system accounts
- * (Purchases, Purchase Returns, Purchase Discounts, Freight-in) are added
- * with the merchandising module.
- */
+/** Merchandising accounts for both perpetual and periodic systems. */
 const MERCH_ONLY: Seed[] = [
   a('merchandise_inventory', '1400', 'Merchandise Inventory', 'inventory', {
     systemRole: 'inventory_control',
@@ -110,6 +106,11 @@ const MERCH_ONLY: Seed[] = [
     description: 'Early-payment discounts taken by customers (contra revenue).',
   }),
   a('cogs', '5010', 'Cost of Goods Sold', 'cogs'),
+  // Periodic system accounts (unused under a perpetual system).
+  a('purchases', '5100', 'Purchases', 'cogs', { description: 'Periodic system: cost of merchandise bought during the period.' }),
+  a('purchase_returns', '5110', 'Purchase Returns and Allowances', 'contra_cogs'),
+  a('purchase_discounts', '5120', 'Purchase Discounts', 'contra_cogs'),
+  a('freight_in', '5130', 'Freight-in', 'cogs', { description: 'Periodic system: transportation cost of merchandise purchased.' }),
   a('delivery_expense', '6110', 'Delivery Expense (Freight-out)', 'operating_expense'),
 ];
 
@@ -154,8 +155,8 @@ export const CHART_TEMPLATES: Record<ChartTemplateId, ChartTemplate> = {
   },
   merchandiser: {
     id: 'merchandiser',
-    name: 'Merchandising business (perpetual)',
-    description: 'For companies that buy and resell goods, using a perpetual inventory system.',
+    name: 'Merchandising business',
+    description: 'For companies that buy and resell goods (perpetual or periodic inventory).',
     accounts: byCode([...CORE, ...MERCH_ONLY]),
   },
   corporation: {
