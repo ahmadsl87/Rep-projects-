@@ -3,7 +3,7 @@
  * Opening reads a file the user picks; backup downloads a .llco copy.
  * Used for development and the end-to-end tests. The desktop app uses rusqlite.
  */
-import { SqlJsDriver } from '@ledgerlab/db';
+import { AppDatabase, SqlJsDriver, type SqlStatement, type SqlValue } from '@ledgerlab/db';
 import initSqlJs, { type SqlJsStatic } from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import { createInDriver, inspectAndOpen, newSessionId } from './common';
@@ -26,6 +26,38 @@ function pickFile(): Promise<File | null> {
 }
 
 const safeName = (name: string) => name.replace(/[^\p{L}\p{N} _.-]+/gu, '').trim() || 'company';
+
+const APP_DB_KEY = 'ledgerlab.appdb';
+
+const toBase64 = (bytes: Uint8Array) => {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+const fromBase64 = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+
+/** App database for the browser preview: sql.js, saved to localStorage after every write. */
+class PersistingDriver extends SqlJsDriver {
+  private save() {
+    try {
+      localStorage.setItem(APP_DB_KEY, toBase64(this.exportBytes()));
+    } catch {
+      /* storage unavailable or full: progress lasts for this tab only */
+    }
+  }
+  override async run(sql: string, params?: readonly SqlValue[]) {
+    await super.run(sql, params);
+    this.save();
+  }
+  override async batch(statements: readonly SqlStatement[]) {
+    await super.batch(statements);
+    this.save();
+  }
+  override async exec(script: string) {
+    await super.exec(script);
+    this.save();
+  }
+}
 
 export const browserPlatform: Platform = {
   kind: 'browser',
@@ -73,5 +105,22 @@ export const browserPlatform: Platform = {
   async closeCompany(session) {
     await session.file.close();
     drivers.delete(session);
+  },
+
+  async openAppDatabase() {
+    const SQL = await sql();
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(APP_DB_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+    let db;
+    try {
+      db = saved ? new SQL.Database(fromBase64(saved)) : new SQL.Database();
+    } catch {
+      db = new SQL.Database(); // unreadable saved copy: start fresh
+    }
+    return AppDatabase.open(new PersistingDriver(db));
   },
 };

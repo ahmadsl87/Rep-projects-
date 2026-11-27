@@ -75,6 +75,22 @@ try {
   await click("//button[contains(., 'Close company')]");
   await find("//button[contains(., 'Create a company')]");
   log('company closed');
+  // Learn uses the second database connection (app.db in the app-data folder).
+  await click("//button[contains(., 'Learn and practise')]");
+  await click("//button[contains(@aria-label, 'Module 3:')]");
+  await click("//button[contains(., 'Debit or credit?')]");
+  const items = await js("return [...document.querySelectorAll('[role=group]')].map(g => g.getAttribute('aria-label'))");
+  for (const label of items) {
+    const side = /^(Increase|Decrease) (.*)$/.exec(label);
+    const debitNormal = ['Cash', 'Rent Expense', 'Dividends', 'Accounts Receivable', 'Prepaid Insurance'].includes(side[2]);
+    const answer = (side[1] === 'Increase') === debitNormal ? 'Debit' : 'Credit';
+    await click(`//div[@role='group'][@aria-label=${JSON.stringify(label)}]//button[.=${JSON.stringify(answer)}]`);
+  }
+  await click("//button[contains(., 'Check answers')]");
+  const result = await text("//*[@data-testid='result']");
+  log('learn exercise result (app.db):', result.replace(/\s+/g, ' '));
+  if (!result.includes('All correct')) throw new Error('learn exercise not graded as correct');
+  if (await js("return document.body.innerText.includes('could not be loaded')")) throw new Error('app database failed to load');
 } catch (e) {
   process.exitCode = 1;
   console.log('FAILED:', e.message);

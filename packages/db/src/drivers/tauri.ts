@@ -5,12 +5,13 @@
  * `invoke` is injected (normally `invoke` from @tauri-apps/api/core) so this
  * module has no Tauri dependency and its IPC contract can be tested in Node.
  *
- * Command contract (implemented on the Rust side in M2):
- *   db_query { sql, params }        → rows (array of objects)
- *   db_run   { sql, params }        → null
- *   db_batch { statements }         → null (one BEGIN IMMEDIATE … COMMIT)
- *   db_exec  { script }             → null
- *   db_close {}                     → null
+ * Command contract (apps/desktop/src-tauri/src/lib.rs). Every command also
+ * takes `handle`: "company" (the open company file) or "app" (progress database).
+ *   db_query { sql, params, handle }  → rows (array of objects)
+ *   db_run   { sql, params, handle }  → null
+ *   db_batch { statements, handle }   → null (one BEGIN IMMEDIATE … COMMIT)
+ *   db_exec  { script, handle }       → null
+ *   db_close { handle }               → null
  * Errors are rejected with the SQLite error message as a string.
  */
 import { toDbError, type SqlDriver, type SqlRow, type SqlStatement, type SqlValue } from '../driver';
@@ -30,11 +31,14 @@ function encode(params: readonly SqlValue[] = []): unknown[] {
 }
 
 export class TauriDriver implements SqlDriver {
-  constructor(private readonly invoke: InvokeFn) {}
+  constructor(
+    private readonly invoke: InvokeFn,
+    readonly handle: 'company' | 'app' = 'company',
+  ) {}
 
   private async call<T>(command: string, args: Record<string, unknown>): Promise<T> {
     try {
-      return (await this.invoke(command, args)) as T;
+      return (await this.invoke(command, { ...args, handle: this.handle })) as T;
     } catch (e) {
       throw toDbError(e instanceof Error ? e : new Error(String(e)));
     }

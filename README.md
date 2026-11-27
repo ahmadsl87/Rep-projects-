@@ -8,8 +8,9 @@ A desktop financial accounting learning app that works like small-business accou
 | Package | Purpose |
 |---|---|
 | `packages/engine` | Pure TypeScript accounting engine (journal, ledger, trial balances, statements, closing) |
+| `packages/grader` | Auto-grading with plain-language explanations (journal entries, equation effects, classification, choices, numeric) |
 | `packages/db` | SQLite company files: schema, migrations, atomic posting, triggers, audit chain, backup/inspect |
-| `packages/content` | Original teaching content (seed charts of accounts, demo company) |
+| `packages/content` | Original teaching content: charts of accounts, demo company, lessons and seeded exercises |
 | `apps/desktop` | The app: React UI, Tauri/Rust core (`src-tauri`), browser preview, end-to-end tests |
 
 ## Status
@@ -19,7 +20,8 @@ A desktop financial accounting learning app that works like small-business accou
 | M0 | Accounting engine core: journal → ledger → trial balance → statements → closing | Done |
 | M1 | SQLite company files, migrations, atomic posting, audit log, backup/restore, seed charts of accounts | Done |
 | M2 | Desktop shell (Tauri + React): sidebar, company open/create, journal, ledger, statements | Done |
-| M3 | Learning framework: lessons, exercise runner, auto-grader, progress; content for Modules 1–3 | Next, awaiting approval |
+| M3 | Learning framework: lessons, exercise runner, auto-grader, progress; content for Modules 1–3 | Done |
+| M4 | Modules 4–5: adjusting-entry wizard, worksheet, closing wizard; service practice set; demo company 1 | Next, awaiting approval |
 
 ## Development
 

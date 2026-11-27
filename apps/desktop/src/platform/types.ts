@@ -1,5 +1,5 @@
 import type { ChartTemplateId } from '@ledgerlab/content';
-import type { CompanyFile, Industry, LegalForm } from '@ledgerlab/db';
+import type { AppDatabase, CompanyFile, Industry, LegalForm } from '@ledgerlab/db';
 import type { DraftEntry } from '@ledgerlab/engine';
 
 /** An open company. */
@@ -46,6 +46,8 @@ export interface Platform {
   /** Write a backup copy; returns where it went, or null if cancelled. */
   backup(session: Session): Promise<string | null>;
   closeCompany(session: Session): Promise<void>;
+  /** The learner's progress database (one per computer user). */
+  openAppDatabase(): Promise<AppDatabase>;
 }
 
 export class OpenError extends Error {

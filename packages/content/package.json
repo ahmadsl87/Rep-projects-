@@ -2,7 +2,7 @@
   "name": "@ledgerlab/content",
   "version": "0.1.0",
   "private": true,
-  "description": "Original teaching content: charts of accounts, demo companies, lessons, exercises",
+  "description": "Original teaching content: charts of accounts, demo companies, lessons and exercises",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
@@ -14,7 +14,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@ledgerlab/engine": "workspace:*"
+    "@ledgerlab/engine": "workspace:*",
+    "@ledgerlab/grader": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

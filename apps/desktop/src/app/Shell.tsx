@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon';
 import { useToast } from '../components/Toast';
 import { CompanyPage } from '../features/company/CompanyPage';
 import { JournalPage } from '../features/journal/JournalPage';
+import { LearnPage } from '../features/learn/LearnPage';
 import { LedgerPage } from '../features/ledger/LedgerPage';
 import { ComingSoon } from '../features/placeholder/ComingSoon';
 import { ReportsPage } from '../features/reports/ReportsPage';
@@ -80,6 +81,8 @@ export function Shell() {
         return <LedgerPage />;
       case 'reports':
         return <ReportsPage />;
+      case 'learn':
+        return <LearnPage />;
       default:
         return <ComingSoon view={view} />;
     }

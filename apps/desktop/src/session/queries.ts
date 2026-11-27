@@ -4,7 +4,7 @@
  * statements re-render as soon as an entry is posted.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useOpenSession } from './SessionContext';
+import { useOpenSession, useSession } from './SessionContext';
 
 export function useCompanyKey(...parts: string[]) {
   const s = useOpenSession();
@@ -14,6 +14,12 @@ export function useCompanyKey(...parts: string[]) {
 export function useCompanyInfo() {
   const s = useOpenSession();
   return useQuery({ queryKey: ['company', s.id, 'info'], queryFn: () => s.file.company() });
+}
+
+/** Company info when a company is open; undefined otherwise (e.g. in Learn without a company). */
+export function useOptionalCompanyInfo() {
+  const { session } = useSession();
+  return useQuery({ queryKey: ['company', session?.id ?? 'none', 'info'], queryFn: () => session!.file.company(), enabled: session !== null });
 }
 
 export function useLedgerData() {

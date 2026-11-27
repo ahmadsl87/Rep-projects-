@@ -2,7 +2,7 @@
  * Desktop: company files on disk, opened by the Rust core (rusqlite).
  * Native open/save dialogs come from the Tauri dialog plugin.
  */
-import { TauriDriver } from '@ledgerlab/db';
+import { AppDatabase, TauriDriver } from '@ledgerlab/db';
 import { invoke } from '@tauri-apps/api/core';
 import { open as openDialog, save as saveDialog } from '@tauri-apps/plugin-dialog';
 import { createInDriver, inspectAndOpen, newSessionId } from './common';
@@ -60,5 +60,10 @@ export const tauriPlatform: Platform = {
 
   async closeCompany(session) {
     await session.file.close();
+  },
+
+  async openAppDatabase() {
+    await invoke('app_db_open');
+    return AppDatabase.open(new TauriDriver((cmd, args) => invoke(cmd, args), 'app'));
   },
 };

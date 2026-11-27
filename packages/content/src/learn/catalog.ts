@@ -1,0 +1,70 @@
+/**
+ * The course: 14 modules and the time-value-of-money appendix. Chapter
+ * numbers follow the course plan (module n supports chapter n). Check them
+ * against your edition's table of contents.
+ */
+import { M1_EXERCISES, M1_LESSONS } from './m1';
+import { M2_EXERCISES, M2_LESSONS } from './m2';
+import { M3_EXERCISES, M3_LESSONS } from './m3';
+import type { Exercise, LearnModule } from './types';
+
+const planned = (id: LearnModule['id'], number: string, title: string, summary: string, topics: string[], comingIn: string): LearnModule => ({
+  id,
+  number,
+  title,
+  summary,
+  chapter: number,
+  topics,
+  comingIn,
+  lessons: [],
+  exercises: [],
+});
+
+export const MODULES: LearnModule[] = [
+  {
+    id: 'm1',
+    number: '1',
+    title: 'Accounting and decision making',
+    summary: 'Who uses accounting information, forms of business, the rule makers, the conceptual framework, ethics and the accounting equation.',
+    chapter: '1',
+    topics: ['Users of accounting information', 'Business forms', 'GAAP, IFRS, FASB, SEC', 'Conceptual framework', 'Ethics', 'Accounting equation'],
+    lessons: M1_LESSONS,
+    exercises: M1_EXERCISES,
+  },
+  {
+    id: 'm2',
+    number: '2',
+    title: 'Basic financial statements',
+    summary: 'The balance sheet, income statement, statement of retained earnings and statement of cash flows, and how they link.',
+    chapter: '2',
+    topics: ['Balance sheet', 'Income statement', 'Retained earnings', 'Cash flows', 'Articulation'],
+    lessons: M2_LESSONS,
+    exercises: M2_EXERCISES,
+  },
+  {
+    id: 'm3',
+    number: '3',
+    title: 'The accounting cycle: capturing economic events',
+    summary: 'Accounts, debits and credits, the journal, posting to the ledger, and the trial balance.',
+    chapter: '3',
+    topics: ['Chart of accounts', 'Debit/credit rules', 'General journal', 'Posting', 'Trial balance'],
+    lessons: M3_LESSONS,
+    exercises: M3_EXERCISES,
+  },
+  planned('m4', '4', 'Accruals and deferrals', 'Adjusting entries for prepaids, unearned revenue, accruals and depreciation; the adjusted trial balance.', ['Adjusting entries', 'Adjusted trial balance'], 'M4'),
+  planned('m5', '5', 'Reporting financial results', 'Preparing statements, closing entries, the post-closing trial balance and the worksheet.', ['Closing entries', 'Worksheet'], 'M4'),
+  planned('m6', '6', 'Merchandising activities', 'Perpetual and periodic systems, purchases, sales, returns, discounts, freight and gross profit.', ['Perpetual vs periodic', 'Gross profit'], 'M5'),
+  planned('m7', '7', 'Financial assets', 'Cash, bank reconciliation, petty cash, marketable securities, receivables and notes.', ['Bank reconciliation', 'Allowance method'], 'M6'),
+  planned('m8', '8', 'Inventories and cost of goods sold', 'Specific identification, FIFO, LIFO and average cost; lower of cost or NRV; inventory errors.', ['Cost flow methods', 'LCNRV'], 'M7'),
+  planned('m9', '9', 'Plant and intangible assets', 'Capitalization, depreciation methods, disposals, impairment and amortization.', ['Depreciation', 'Disposals'], 'M8'),
+  planned('m10', '10', 'Liabilities', 'Current liabilities, payroll, notes, bonds, leases and contingencies.', ['Bonds', 'Payroll'], 'M9'),
+  planned('m11', '11', 'Stockholders’ equity: paid-in capital', 'Issuing common and preferred stock, treasury stock and book value per share.', ['Stock issuance', 'Treasury stock'], 'M10'),
+  planned('m12', '12', 'Income and changes in retained earnings', 'Dividends, stock splits, discontinued operations, EPS and comprehensive income.', ['Dividends', 'EPS'], 'M10'),
+  planned('m13', '13', 'Statement of cash flows', 'Indirect and direct methods, built from the company’s own transactions.', ['Indirect method', 'Direct method'], 'M11'),
+  planned('m14', '14', 'Financial statement analysis', 'Horizontal and vertical analysis, and liquidity, profitability and solvency ratios.', ['Ratios', 'Trend analysis'], 'M11'),
+  planned('appA', 'A', 'Appendix: time value of money', 'Present and future values of single amounts and annuities, tied to notes and bonds.', ['PV/FV', 'Annuities'], 'M9'),
+];
+
+export const moduleById = (id: string): LearnModule | undefined => MODULES.find((m) => m.id === id);
+
+export const exerciseById = (id: string): Exercise | undefined => MODULES.flatMap((m) => m.exercises).find((e) => e.id === id);

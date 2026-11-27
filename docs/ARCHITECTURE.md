@@ -426,6 +426,8 @@ CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT
 
 ### 4.2 Application database (`app.db`)
 
+> **As built (M3):** migration 1 creates `profiles`, `lesson_status` and `attempts`. The built-in lesson and exercise catalog lives in `@ledgerlab/content` (code, versioned with the app) instead of the `modules`/`lessons`/`exercises` tables below; those tables, plus courses and assignments, arrive with instructor mode (M12). See `docs/modules/M3-learning-framework.md`.
+
 ```sql
 CREATE TABLE users (
   id TEXT PRIMARY KEY, display_name TEXT NOT NULL, student_id TEXT,

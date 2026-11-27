@@ -23,7 +23,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
-    "sql.js": "^1.17.0"
+    "sql.js": "^1.17.0",
+    "@ledgerlab/grader": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

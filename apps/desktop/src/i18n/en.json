@@ -18,6 +18,8 @@
     "demo": "Explore the demo company",
     "demoHint": "Cedar Lane Pet Grooming: January transactions posted, month-end adjustments waiting as drafts.",
     "recent": "Recent company files",
+    "learn": "Learn and practise",
+    "learnHint": "Lessons, worked examples and auto-graded exercises for Modules 1–3. No company file needed.",
     "browserNote": "Browser preview: company data stays in this tab until you download a copy with “Back up” (top right). The desktop app saves to files on disk."
   },
   "actions": {

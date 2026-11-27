@@ -11,7 +11,7 @@ import { useSession } from '../session/SessionContext';
 const YEARS = [2025, 2026, 2027, 2028];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-export function StartScreen() {
+export function StartScreen({ onLearn }: { onLearn: () => void }) {
   const { t } = useTranslation();
   const { platform, setSession } = useSession();
   const toast = useToast();
@@ -72,6 +72,10 @@ export function StartScreen() {
           <button className="choice" onClick={demo} disabled={busy}>
             <span className="ico"><Icon name="sparkle" /></span>
             <span><strong>{t('start.demo')}</strong><span className="muted small">{t('start.demoHint')}</span></span>
+          </button>
+          <button className="choice" onClick={onLearn} disabled={busy}>
+            <span className="ico"><Icon name="learn" /></span>
+            <span><strong>{t('start.learn')}</strong><span className="muted small">{t('start.learnHint')}</span></span>
           </button>
           {recent.length > 0 && (
             <div className="stack" style={{ gap: 4 }}>

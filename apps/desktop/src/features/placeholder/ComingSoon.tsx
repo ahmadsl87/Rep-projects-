@@ -9,7 +9,6 @@ const PLANS: Partial<Record<ViewId, { module: string; items: string[] }>> = {
   inventory: { module: 'Module 8 (inventories and cost of goods sold)', items: ['Specific identification, FIFO, LIFO, weighted average', 'Perpetual and periodic side by side', 'Lower of cost or NRV, inventory errors, turnover'] },
   fixedAssets: { module: 'Module 9 (plant and intangible assets)', items: ['Fixed-asset register', 'Straight-line, units-of-output and declining-balance depreciation', 'Disposals, impairment and amortization'] },
   banking: { module: 'Module 7 (financial assets)', items: ['Bank reconciliation', 'Petty cash', 'Marketable securities'] },
-  learn: { module: 'Learning framework (M3) and every module after it', items: ['Concept explanations and worked examples', 'Guided practice with step hints', 'Auto-graded exercises that explain why an entry is wrong', 'Progress by module'] },
 };
 
 export function ComingSoon({ view }: { view: ViewId }) {

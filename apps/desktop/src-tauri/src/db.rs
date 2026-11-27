@@ -111,6 +111,14 @@ pub fn open(path: &str, create: bool, read_only: bool) -> Result<Connection, Str
     Ok(conn)
 }
 
+/// Open an existing database, or create an empty one (never replaces data).
+pub fn open_or_create(path: &str) -> Result<Connection, String> {
+    let conn = Connection::open(path).map_err(error_text)?;
+    conn.execute_batch("PRAGMA foreign_keys = ON;").map_err(error_text)?;
+    conn.query_row("PRAGMA journal_mode = WAL", [], |_| Ok(())).map_err(error_text)?;
+    Ok(conn)
+}
+
 pub fn query(conn: &Connection, sql: &str, values: &[Json]) -> Result<Vec<Map<String, Json>>, String> {
     let mut stmt = conn.prepare(sql).map_err(error_text)?;
     let names: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
@@ -230,6 +238,10 @@ mod tests {
         assert_eq!(query(&ro, "SELECT x FROM t", &[]).unwrap()[0]["x"], json!(42));
         assert!(run(&ro, "INSERT INTO t VALUES (1)", &[]).is_err(), "read-only connection must refuse writes");
         assert!(open(dir.join("missing.llco").to_str().unwrap(), false, false).is_err());
+        // open_or_create keeps existing data and creates missing files
+        let app = dir.join("app.db");
+        exec(&open_or_create(app.to_str().unwrap()).unwrap(), "CREATE TABLE p (x); INSERT INTO p VALUES (7);").unwrap();
+        assert_eq!(query(&open_or_create(app.to_str().unwrap()).unwrap(), "SELECT x FROM p", &[]).unwrap()[0]["x"], json!(7));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

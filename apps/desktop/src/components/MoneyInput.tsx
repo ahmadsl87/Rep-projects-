@@ -11,11 +11,16 @@ export function MoneyInput({
   onChange,
   ariaLabel,
   onKeyDown,
+  allowNegative = false,
+  placeholder,
 }: {
   value: number;
   onChange: (minor: number, valid: boolean) => void;
   ariaLabel: string;
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
+  /** Accept decreases such as -500 (equation and numeric exercises). */
+  allowNegative?: boolean;
+  placeholder?: string;
 }) {
   const { fmt, parse } = useMoney();
   const [text, setText] = useState<string | null>(null);
@@ -29,10 +34,11 @@ export function MoneyInput({
       aria-label={ariaLabel}
       aria-invalid={invalid || undefined}
       value={shown}
+      placeholder={placeholder}
       onFocus={(e) => {
         // Switch to the raw number and select it synchronously. (Selecting on a later
         // frame would swallow digits typed immediately after focusing.)
-        const raw = value === 0 ? '' : fmt(value).replace(/[(),]/g, '');
+        const raw = value === 0 ? '' : (value < 0 ? '-' : '') + fmt(Math.abs(value)).replace(/[(),]/g, '');
         e.currentTarget.value = raw;
         e.currentTarget.select();
         setText(raw);
@@ -47,8 +53,9 @@ export function MoneyInput({
         }
         try {
           const m = parse(t);
-          setInvalid(m < 0);
-          onChange(m, m >= 0);
+          const ok = allowNegative || m >= 0;
+          setInvalid(!ok);
+          onChange(m, ok);
         } catch {
           setInvalid(true);
           onChange(0, false);

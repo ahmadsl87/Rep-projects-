@@ -1,6 +1,6 @@
 import { formatMoney, parseMoney, type Account, type Minor } from '@ledgerlab/engine';
-import { useCallback } from 'react';
-import { useCompanyInfo } from '../session/queries';
+import { createContext, useCallback, useContext } from 'react';
+import { useOptionalCompanyInfo } from '../session/queries';
 import { useSettings } from './settings';
 
 export interface MoneyFormat {
@@ -8,12 +8,16 @@ export interface MoneyFormat {
   minorUnits: number;
 }
 
-/** Formatter bound to the open company's currency and the user's display settings. */
+/** Forces a currency for a subtree. Exercises are written in USD whatever company is open. */
+export const MoneyFormatOverride = createContext<MoneyFormat | null>(null);
+
+/** Formatter bound to the open company's currency (USD when none is open) and the user's display settings. */
 export function useMoney() {
-  const { data: info } = useCompanyInfo();
+  const override = useContext(MoneyFormatOverride);
+  const { data: info } = useOptionalCompanyInfo();
   const { settings } = useSettings();
-  const currency = info?.currency ?? 'USD';
-  const minorUnits = info?.minorUnits ?? 2;
+  const currency = override?.currency ?? info?.currency ?? 'USD';
+  const minorUnits = override?.minorUnits ?? info?.minorUnits ?? 2;
 
   const fmt = useCallback(
     (amount: Minor, opts: { symbol?: boolean; blankZero?: boolean } = {}) => {
