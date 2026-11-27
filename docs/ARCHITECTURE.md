@@ -37,7 +37,7 @@ Items marked **[Decision]** need your input. Items marked **[Unverified]** are t
 | Database | SQLite through **rusqlite (bundled)** behind a few custom Tauri commands | See §2.1 |
 | PDF export | pdfmake (generated in JS) | Same output on both operating systems; does not depend on webview print support |
 | Excel export | ExcelJS (MIT) | Real `.xlsx` files with number formats |
-| Tests | Vitest (engine, grader, DB through Node's built-in `node:sqlite`), Playwright (UI smoke tests), `cargo test` (Rust commands) | `node:sqlite` replaced better-sqlite3 in M1: no native build step |
+| Tests | Vitest (engine, grader, DB through Node's built-in `node:sqlite`), Playwright (UI end-to-end in a browser preview backed by sql.js), WebDriver smoke test of the real binary on Linux, `cargo test` (Rust commands) | `node:sqlite` replaced better-sqlite3 in M1: no native build step |
 | Packaging and CI | `tauri build`, GitHub Actions matrix (macos-latest, windows-latest) with `tauri-action` | |
 
 ### 2.1 Why custom Rust SQLite commands instead of `tauri-plugin-sql`
@@ -649,7 +649,7 @@ ledgerlab/
   - the post-closing TB has no temporary account with a balance.
 - **Hand-computed fixtures:** for each costing and amortization method I will compute the expected results by hand first. The tests then check the code against those numbers, not against output from the code itself.
 - **DB tests:** migrations, atomic posting (a failure mid-transaction leaves nothing behind), closed-period rejection, audit-log immutability triggers, backup and restore round-trip.
-- **UI:** Playwright smoke tests (create a company → post an invoice → check the TB). These run against the Vite dev build with a mocked driver.
+- **UI:** Playwright end-to-end tests against the Vite dev build. Since M2 they run on a real SQLite (sql.js/WebAssembly) rather than a mock. A WebDriver smoke test drives the real Tauri binary on Linux.
 
 ---
 

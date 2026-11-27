@@ -20,6 +20,8 @@
   "devDependencies": {
     "@ledgerlab/content": "workspace:*",
     "@types/node": "26.6.11",
+    "@types/sql.js": "^1.16.1",
+    "sql.js": "1.17.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   }

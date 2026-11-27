@@ -1,0 +1,47 @@
+{
+  "app": { "name": "LedgerLab", "tagline": "Learn financial accounting by keeping real books." },
+  "nav": {
+    "company": "Company",
+    "journal": "Journal",
+    "ledger": "Ledger",
+    "customers": "Customers",
+    "vendors": "Vendors",
+    "inventory": "Inventory",
+    "fixedAssets": "Fixed Assets",
+    "banking": "Banking",
+    "reports": "Reports",
+    "learn": "Learn"
+  },
+  "start": {
+    "create": "Create a company",
+    "open": "Open company file",
+    "demo": "Explore the demo company",
+    "demoHint": "Cedar Lane Pet Grooming: January transactions posted, month-end adjustments waiting as drafts.",
+    "recent": "Recent company files",
+    "browserNote": "Browser preview: company data stays in this tab until you download a copy with “Back up” (top right). The desktop app saves to files on disk."
+  },
+  "actions": {
+    "post": "Post entry",
+    "saveDraft": "Save draft",
+    "clear": "Clear",
+    "addLine": "Add line",
+    "void": "Void",
+    "cancel": "Cancel",
+    "close": "Close",
+    "save": "Save",
+    "backup": "Back up",
+    "print": "Print",
+    "closeCompany": "Close company"
+  },
+  "settings": {
+    "title": "Settings",
+    "theme": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "negatives": "Show negatives in parentheses",
+    "codes": "Show account numbers",
+    "language": "Language",
+    "arabicLater": "Arabic (right-to-left) is planned."
+  }
+}

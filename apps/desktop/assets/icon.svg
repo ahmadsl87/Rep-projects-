@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1F4E79"/>
+      <stop offset="1" stop-color="#0F2B46"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="url(#bg)"/>
+  <!-- open ledger book -->
+  <path d="M232 300 Q372 260 500 312 L500 760 Q372 712 232 748 Z" fill="#F4F7FB"/>
+  <path d="M792 300 Q652 260 524 312 L524 760 Q652 712 792 748 Z" fill="#E3EBF5"/>
+  <!-- ruled lines (left: debits, right: credits) -->
+  <g stroke="#9DB3CC" stroke-width="14" stroke-linecap="round">
+    <line x1="284" y1="400" x2="452" y2="414"/>
+    <line x1="284" y1="476" x2="452" y2="490"/>
+    <line x1="284" y1="552" x2="452" y2="566"/>
+    <line x1="572" y1="414" x2="740" y2="400"/>
+    <line x1="572" y1="490" x2="740" y2="476"/>
+    <line x1="572" y1="566" x2="740" y2="552"/>
+  </g>
+  <!-- balance mark -->
+  <circle cx="512" cy="660" r="74" fill="#2E9E6A"/>
+  <path d="M474 660 L502 688 L554 632" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

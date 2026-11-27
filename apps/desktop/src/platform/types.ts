@@ -1,0 +1,56 @@
+import type { ChartTemplateId } from '@ledgerlab/content';
+import type { CompanyFile, Industry, LegalForm } from '@ledgerlab/db';
+import type { DraftEntry } from '@ledgerlab/engine';
+
+/** An open company. */
+export interface Session {
+  /** Unique per open (used to key cached queries). */
+  id: string;
+  file: CompanyFile;
+  /** Shown in the title bar. */
+  label: string;
+  /** Path on disk (desktop) or undefined (browser preview, in memory). */
+  path?: string;
+  /** False in the browser preview: changes live only in this tab until downloaded. */
+  persistent: boolean;
+}
+
+export interface NewCompanyOptions {
+  name: string;
+  template: ChartTemplateId;
+  legalForm: LegalForm;
+  industry: Industry;
+  currency: 'USD' | 'LBP';
+  firstFiscalYearStart: string;
+  /** Optional demo content: entries to post and entries to leave as drafts. */
+  post?: readonly DraftEntry[];
+  drafts?: readonly DraftEntry[];
+}
+
+export interface RecentFile {
+  path: string;
+  name: string;
+  openedAt: string;
+}
+
+/**
+ * What differs between the desktop app (Tauri + rusqlite, real files) and
+ * the browser preview (sql.js in memory, upload/download).
+ */
+export interface Platform {
+  kind: 'desktop' | 'browser';
+  /** Returns null when the user cancels a dialog. */
+  createCompany(options: NewCompanyOptions): Promise<Session | null>;
+  openCompany(): Promise<Session | null>;
+  openPath?(path: string): Promise<Session>;
+  /** Write a backup copy; returns where it went, or null if cancelled. */
+  backup(session: Session): Promise<string | null>;
+  closeCompany(session: Session): Promise<void>;
+}
+
+export class OpenError extends Error {
+  constructor(message: string, readonly problems: string[] = []) {
+    super(message);
+    this.name = 'OpenError';
+  }
+}

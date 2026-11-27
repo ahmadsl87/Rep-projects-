@@ -1,5 +1,6 @@
 export * from './driver';
 export * from './drivers/tauri';
+export * from './drivers/sqljs';
 export * from './ids';
 export * from './audit';
 export * from './migrate';

@@ -9,7 +9,8 @@ A desktop financial accounting learning app that works like small-business accou
 |---|---|
 | `packages/engine` | Pure TypeScript accounting engine (journal, ledger, trial balances, statements, closing) |
 | `packages/db` | SQLite company files: schema, migrations, atomic posting, triggers, audit chain, backup/inspect |
-| `packages/content` | Original teaching content (seed charts of accounts so far) |
+| `packages/content` | Original teaching content (seed charts of accounts, demo company) |
+| `apps/desktop` | The app: React UI, Tauri/Rust core (`src-tauri`), browser preview, end-to-end tests |
 
 ## Status
 
@@ -17,7 +18,8 @@ A desktop financial accounting learning app that works like small-business accou
 |---|---|---|
 | M0 | Accounting engine core: journal → ledger → trial balance → statements → closing | Done |
 | M1 | SQLite company files, migrations, atomic posting, audit log, backup/restore, seed charts of accounts | Done |
-| M2 | Desktop shell (Tauri + React): sidebar, company open/create, journal, ledger, statements | Next, awaiting approval |
+| M2 | Desktop shell (Tauri + React): sidebar, company open/create, journal, ledger, statements | Done |
+| M3 | Learning framework: lessons, exercise runner, auto-grader, progress; content for Modules 1–3 | Next, awaiting approval |
 
 ## Development
 
@@ -25,8 +27,14 @@ Requirements: Node 22.13+ (the database tests use Node's built-in SQLite) and pn
 
 ```sh
 pnpm install
-pnpm test        # all packages
+pnpm test                               # unit tests, all packages
 pnpm typecheck
+pnpm --filter @ledgerlab/desktop dev    # browser preview at http://localhost:5173
+pnpm --filter @ledgerlab/desktop e2e    # end-to-end UI tests (Playwright)
+cd apps/desktop && pnpm tauri dev       # desktop app (needs Rust + Tauri prerequisites)
+cd apps/desktop/src-tauri && cargo test # Rust core tests
 ```
+
+Desktop installers (`pnpm tauri build`) must be built on each target OS; full build, signing and packaging steps come with M13.
 
 All companies, transactions and problems in this repository are original teaching material.
