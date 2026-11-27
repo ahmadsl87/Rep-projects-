@@ -3,7 +3,7 @@
  * straight-line), installment notes, and a present/future value calculator.
  * Calculators only: they do not post; use the journal to record the entries.
  */
-import { bondPrice, bondSchedule, futureValue, futureValueOfAnnuity, installmentSchedule, presentValue, presentValueOfAnnuity } from '@ledgerlab/engine';
+import { allocateDividend, annualPreferredDividend, bondPrice, bondSchedule, futureValue, futureValueOfAnnuity, installmentSchedule, presentValue, presentValueOfAnnuity } from '@ledgerlab/engine';
 import { useState } from 'react';
 import { MoneyInput } from '../../components/MoneyInput';
 import { useMoney } from '../../lib/format';
@@ -11,17 +11,19 @@ import { useMoney } from '../../lib/format';
 const num = (v: string, d = 0) => (Number.isFinite(Number(v)) && v.trim() !== '' ? Number(v) : d);
 
 export function SchedulesReport() {
-  const [kind, setKind] = useState<'bond' | 'note' | 'tvm'>('bond');
+  const [kind, setKind] = useState<'bond' | 'note' | 'tvm' | 'div'>('bond');
   return (
     <div className="stack">
       <div className="segmented no-print" role="group" aria-label="Schedule">
         <button aria-pressed={kind === 'bond'} onClick={() => setKind('bond')}>Bond amortization</button>
         <button aria-pressed={kind === 'note'} onClick={() => setKind('note')}>Installment note</button>
         <button aria-pressed={kind === 'tvm'} onClick={() => setKind('tvm')}>Present and future value</button>
+        <button aria-pressed={kind === 'div'} onClick={() => setKind('div')}>Preferred dividends</button>
       </div>
       {kind === 'bond' && <BondSchedule />}
       {kind === 'note' && <NoteSchedule />}
       {kind === 'tvm' && <Tvm />}
+      {kind === 'div' && <Dividends />}
       <p className="muted small">Calculators compute with full precision; printed present-value tables round their factors, so textbook answers can differ by a few cents.</p>
     </div>
   );
@@ -134,6 +136,43 @@ function Tvm() {
       </div>
       <table className="grid fixed" style={{ maxWidth: 560 }} aria-label="TVM results"><tbody>{rows.map(([k, v]) => <tr key={k}><td>{k}</td><td className="num">{v}</td></tr>)}</tbody></table>
       <p className="muted small">Annuity payments are at the end of each period (ordinary annuity).</p>
+    </section>
+  );
+}
+
+function Dividends() {
+  const { fmt } = useMoney();
+  const [shares, setShares] = useState('10000');
+  const [par, setPar] = useState(10000);
+  const [rate, setRate] = useState('6');
+  const [cumulative, setCumulative] = useState(true);
+  const [arrears, setArrears] = useState('0');
+  const [total, setTotal] = useState(0);
+  const terms = { shares: num(shares), par, rateBp: Math.round(num(rate) * 100), cumulative, yearsInArrears: num(arrears) };
+  let rows: [string, string][];
+  try {
+    const a = allocateDividend(total, terms);
+    rows = [
+      ['Annual preferred dividend', fmt(annualPreferredDividend(terms))],
+      ['To preferred: dividends in arrears', fmt(a.arrears)],
+      ['To preferred: this year', fmt(a.preferredCurrent)],
+      ['To common', fmt(a.common)],
+      ['Arrears still owed after this dividend', fmt(a.arrearsRemaining)],
+    ];
+  } catch (e) {
+    rows = [['', e instanceof Error ? e.message : String(e)]];
+  }
+  return (
+    <section className="card card-body stack" aria-label="Preferred dividends">
+      <div className="form-grid">
+        <label className="field"><span>Preferred shares</span><input className="input" value={shares} onChange={(e) => setShares(e.target.value)} /></label>
+        <label className="field"><span>Par value per share</span><MoneyInput value={par} ariaLabel="Preferred par" onChange={setPar} /></label>
+        <label className="field"><span>Dividend rate (% of par)</span><input className="input" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
+        <label className="field"><span>Type</span><select className="input" value={cumulative ? 'c' : 'n'} onChange={(e) => setCumulative(e.target.value === 'c')}><option value="c">Cumulative</option><option value="n">Noncumulative</option></select></label>
+        {cumulative && <label className="field"><span>Years in arrears</span><input className="input" value={arrears} onChange={(e) => setArrears(e.target.value)} /></label>}
+        <label className="field"><span>Total dividend declared</span><MoneyInput value={total} ariaLabel="Total dividend" onChange={setTotal} /></label>
+      </div>
+      <table className="grid fixed" style={{ maxWidth: 560 }} aria-label="Dividend allocation"><tbody>{rows.map(([k, v]) => <tr key={k}><td>{k}</td><td className="num">{v}</td></tr>)}</tbody></table>
     </section>
   );
 }

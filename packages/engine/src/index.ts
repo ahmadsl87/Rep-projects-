@@ -22,3 +22,4 @@ export * from './financialAssets';
 export * from './fixedAssets';
 export * from './tvm';
 export * from './liabilities';
+export * from './equity';

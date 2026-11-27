@@ -13,6 +13,8 @@ import { M7_EXERCISES, M7_LESSONS } from './m7';
 import { M8_EXERCISES, M8_LESSONS } from './m8';
 import { M9_EXERCISES, M9_LESSONS } from './m9';
 import { M10_EXERCISES, M10_LESSONS } from './m10';
+import { M11_EXERCISES, M11_LESSONS } from './m11';
+import { M12_EXERCISES, M12_LESSONS } from './m12';
 import { APPA_EXERCISES, APPA_LESSONS } from './appA';
 import { SERVICE_MONTH } from './practiceSet';
 import type { Exercise, LearnModule } from './types';
@@ -131,8 +133,26 @@ export const MODULES: LearnModule[] = [
     lessons: M10_LESSONS,
     exercises: M10_EXERCISES,
   },
-  planned('m11', '11', 'Stockholders’ equity: paid-in capital', 'Issuing common and preferred stock, treasury stock and book value per share.', ['Stock issuance', 'Treasury stock'], 'M10'),
-  planned('m12', '12', 'Income and changes in retained earnings', 'Dividends, stock splits, discontinued operations, EPS and comprehensive income.', ['Dividends', 'EPS'], 'M10'),
+  {
+    id: 'm11',
+    number: '11',
+    title: 'Stockholders’ equity: paid-in capital',
+    summary: 'Corporations, issuing common and preferred stock, cash dividends and arrears, treasury stock and book value per share.',
+    chapter: '11',
+    topics: ['Stock issuance', 'Preferred dividends', 'Treasury stock', 'Book value per share'],
+    lessons: M11_LESSONS,
+    exercises: M11_EXERCISES,
+  },
+  {
+    id: 'm12',
+    number: '12',
+    title: 'Income and changes in retained earnings',
+    summary: 'Continuing and discontinued operations, comprehensive income, EPS, stock dividends and splits, prior-period adjustments.',
+    chapter: '12',
+    topics: ['Discontinued operations', 'EPS', 'Stock dividends', 'Splits', 'Prior-period adjustments'],
+    lessons: M12_LESSONS,
+    exercises: M12_EXERCISES,
+  },
   planned('m13', '13', 'Statement of cash flows', 'Indirect and direct methods, built from the company’s own transactions.', ['Indirect method', 'Direct method'], 'M11'),
   planned('m14', '14', 'Financial statement analysis', 'Horizontal and vertical analysis, and liquidity, profitability and solvency ratios.', ['Ratios', 'Trend analysis'], 'M11'),
   {
