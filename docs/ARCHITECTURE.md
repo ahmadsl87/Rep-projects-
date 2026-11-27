@@ -177,6 +177,7 @@ CREATE TABLE accounts (
   subtype TEXT NOT NULL,                      -- see §4.3 (current_asset, ppe, contra_asset, ...)
   normal_balance TEXT NOT NULL CHECK (normal_balance IN ('debit','credit')),
   is_contra INTEGER NOT NULL DEFAULT 0,
+  contra_of_id TEXT REFERENCES accounts(id), -- account it is presented against (added in M0)
   parent_id TEXT REFERENCES accounts(id),
   is_header INTEGER NOT NULL DEFAULT 0,       -- summary account; cannot be posted to
   cash_flow_tag TEXT CHECK (cash_flow_tag IN
