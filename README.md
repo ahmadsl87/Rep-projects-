@@ -28,6 +28,7 @@ A desktop financial accounting learning app that works like small-business accou
 | M8 | Module 9 plant and intangible assets: fixed-asset register, schedules, depreciation posting, disposals | Done |
 | M9 | Module 10 liabilities (bonds, notes, payroll, contingencies) and Appendix A time value of money; Schedules calculators | Done |
 | M10 | Modules 11–12 equity: stock issues, dividends and arrears, treasury stock, stock dividends and splits, EPS, retained earnings | Done |
+| M11 | Modules 13–14: statement of cash flows (indirect and direct, from the journal) and ratio analysis dashboard | Done |
 
 ## Development
 

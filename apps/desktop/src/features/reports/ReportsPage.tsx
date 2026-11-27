@@ -15,17 +15,21 @@ import { formatDate, useMoney } from '../../lib/format';
 import { useCompanyInfo, useLedgerData } from '../../session/queries';
 import { AgingReport } from './AgingReport';
 import { SchedulesReport } from './SchedulesReport';
+import { CashFlowReport } from './CashFlowReport';
+import { AnalysisReport } from './AnalysisReport';
 
 type LedgerData = Awaited<ReturnType<import('@ledgerlab/db').CompanyFile['ledgerData']>>;
 import { Row, SectionRows, StatementFrame } from './StatementView';
 
-type Report = 'tb' | 'ws' | 'is' | 're' | 'bs' | 'ar' | 'sched';
+type Report = 'tb' | 'ws' | 'is' | 're' | 'bs' | 'cf' | 'an' | 'ar' | 'sched';
 const REPORTS: [Report, string][] = [
   ['tb', 'Trial balance'],
   ['ws', 'Worksheet'],
   ['is', 'Income statement'],
   ['re', 'Retained earnings'],
   ['bs', 'Balance sheet'],
+  ['cf', 'Cash flows'],
+  ['an', 'Analysis'],
   ['ar', 'A/R aging'],
   ['sched', 'Schedules'],
 ];
@@ -50,7 +54,7 @@ export function ReportsPage() {
   const [isFormat, setIsFormat] = useState<IncomeStatementFormat>('multi_step');
 
   if (!data || !info) return null;
-  const usesRange = report === 'is' || report === 're' || report === 'ws';
+  const usesRange = report === 'is' || report === 're' || report === 'ws' || report === 'cf' || report === 'an';
 
   return (
     <div className="page">
@@ -94,6 +98,8 @@ export function ReportsPage() {
       {to && from && report === 'ws' && <WorksheetReport data={data} company={info.name} from={from} to={to} />}
       {to && from && report === 'is' && <IncomeStatementReport data={data} company={info.name} from={from} to={to} format={isFormat} />}
       {to && from && report === 're' && <RetainedEarningsReport data={data} company={info.name} from={from} to={to} />}
+      {to && from && report === 'cf' && <CashFlowReport data={data} company={info.name} from={from} to={to} />}
+      {to && from && report === 'an' && <AnalysisReport data={data} company={info.name} from={from} to={to} />}
       {to && report === 'ar' && <AgingReport company={info.name} asOf={to} />}
       {to && report === 'bs' && <BalanceSheetReport data={data} company={info.name} asOf={to} />}
     </div>

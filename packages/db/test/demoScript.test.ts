@@ -1,5 +1,5 @@
 import { SUMMIT_TRAIL } from '@ledgerlab/content';
-import { incomeStatement, trialBalance, Chart } from '@ledgerlab/engine';
+import { cashFlowStatement, incomeStatement, trialBalance, Chart } from '@ledgerlab/engine';
 import { describe, expect, it } from 'vitest';
 import { merchOf, runDocumentScript } from '../src';
 import { $, newCompany } from './helpers';
@@ -34,5 +34,12 @@ describe('demo company 2: Summit Trail Outfitters (hand-computed, see docs/modul
     // Rising tent costs ($150 then $160): LIFO charges more to cost of goods sold.
     const tent = cmp.rows.find((r) => r.item.sku === 'TENT-2P')!;
     expect(tent.results.lifo.cogs).toBeGreaterThan(tent.results.fifo.cogs);
+
+    // Cash flows from real documents: operating = 50,597.20 − 60,000 stock = −9,402.80; no plug needed.
+    const cf = cashFlowStatement(data.chart, data.entries, { from: '2026-01-01', to: '2026-01-31' });
+    expect(cf.endingCash).toBe($(50597.2));
+    expect(cf.operating.total).toBe(-$(9402.8));
+    expect(cf.financing.total).toBe($(60000));
+    expect(cf.otherNoncash).toBe(0);
   });
 });

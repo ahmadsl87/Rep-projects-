@@ -23,3 +23,5 @@ export * from './fixedAssets';
 export * from './tvm';
 export * from './liabilities';
 export * from './equity';
+export * from './cashFlow';
+export * from './analysis';

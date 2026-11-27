@@ -15,6 +15,8 @@ import { M9_EXERCISES, M9_LESSONS } from './m9';
 import { M10_EXERCISES, M10_LESSONS } from './m10';
 import { M11_EXERCISES, M11_LESSONS } from './m11';
 import { M12_EXERCISES, M12_LESSONS } from './m12';
+import { M13_EXERCISES, M13_LESSONS } from './m13';
+import { M14_EXERCISES, M14_LESSONS } from './m14';
 import { APPA_EXERCISES, APPA_LESSONS } from './appA';
 import { SERVICE_MONTH } from './practiceSet';
 import type { Exercise, LearnModule } from './types';
@@ -153,8 +155,26 @@ export const MODULES: LearnModule[] = [
     lessons: M12_LESSONS,
     exercises: M12_EXERCISES,
   },
-  planned('m13', '13', 'Statement of cash flows', 'Indirect and direct methods, built from the company’s own transactions.', ['Indirect method', 'Direct method'], 'M11'),
-  planned('m14', '14', 'Financial statement analysis', 'Horizontal and vertical analysis, and liquidity, profitability and solvency ratios.', ['Ratios', 'Trend analysis'], 'M11'),
+  {
+    id: 'm13',
+    number: '13',
+    title: 'Statement of cash flows',
+    summary: 'Operating, investing and financing activities; the indirect and direct methods; noncash activities; free cash flow.',
+    chapter: '13',
+    topics: ['Indirect method', 'Direct method', 'Investing and financing', 'Free cash flow'],
+    lessons: M13_LESSONS,
+    exercises: M13_EXERCISES,
+  },
+  {
+    id: 'm14',
+    number: '14',
+    title: 'Financial statement analysis',
+    summary: 'Horizontal and vertical analysis, and liquidity, activity, solvency, profitability and market ratios.',
+    chapter: '14',
+    topics: ['Trend analysis', 'Common-size statements', 'Ratios', 'Interpretation'],
+    lessons: M14_LESSONS,
+    exercises: M14_EXERCISES,
+  },
   {
     id: 'appA',
     number: 'A',
