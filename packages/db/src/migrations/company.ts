@@ -304,9 +304,45 @@ CREATE TRIGGER trg_movements_immutable BEFORE UPDATE ON inventory_movements BEGI
 CREATE TRIGGER trg_movements_no_delete BEFORE DELETE ON inventory_movements BEGIN SELECT RAISE(ABORT, 'DOC_IMMUTABLE'); END;
 `;
 
+const V3_FIXED_ASSETS = /* sql */ `
+CREATE TABLE fixed_assets (
+  id TEXT PRIMARY KEY,
+  tag TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  asset_account_id TEXT NOT NULL REFERENCES accounts(id),
+  accum_account_id TEXT NOT NULL REFERENCES accounts(id),
+  expense_account_id TEXT NOT NULL REFERENCES accounts(id),
+  cost_minor INTEGER NOT NULL CHECK (cost_minor > 0),
+  salvage_minor INTEGER NOT NULL CHECK (salvage_minor >= 0 AND salvage_minor < cost_minor),
+  life_years INTEGER NOT NULL CHECK (life_years > 0),
+  method TEXT NOT NULL CHECK (method IN ('straight_line','declining_balance','units_of_output')),
+  factor REAL,
+  total_units INTEGER,
+  in_service TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+-- Depreciation postings and disposals; each points to its journal entry.
+CREATE TABLE fixed_asset_events (
+  id TEXT PRIMARY KEY,
+  asset_id TEXT NOT NULL REFERENCES fixed_assets(id),
+  kind TEXT NOT NULL CHECK (kind IN ('depreciation','disposal')),
+  event_date TEXT NOT NULL,
+  amount_minor INTEGER NOT NULL,
+  units INTEGER,
+  proceeds_minor INTEGER,
+  je_id TEXT NOT NULL REFERENCES journal_entries(id)
+);
+CREATE INDEX ix_fa_events_asset ON fixed_asset_events(asset_id, event_date);
+CREATE TRIGGER trg_fixed_assets_immutable BEFORE UPDATE ON fixed_assets BEGIN SELECT RAISE(ABORT, 'DOC_IMMUTABLE'); END;
+CREATE TRIGGER trg_fixed_assets_no_delete BEFORE DELETE ON fixed_assets BEGIN SELECT RAISE(ABORT, 'DOC_IMMUTABLE'); END;
+CREATE TRIGGER trg_fa_events_immutable BEFORE UPDATE ON fixed_asset_events BEGIN SELECT RAISE(ABORT, 'DOC_IMMUTABLE'); END;
+CREATE TRIGGER trg_fa_events_no_delete BEFORE DELETE ON fixed_asset_events BEGIN SELECT RAISE(ABORT, 'DOC_IMMUTABLE'); END;
+`;
+
 export const COMPANY_MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'core ledger', sql: V1_CORE },
   { version: 2, name: 'customers, vendors, items, documents, inventory movements', sql: V2_MERCH },
+  { version: 3, name: 'fixed-asset register', sql: V3_FIXED_ASSETS },
 ];
 
 export const COMPANY_SCHEMA_VERSION = COMPANY_MIGRATIONS.length;

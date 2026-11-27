@@ -11,6 +11,7 @@ import { M5_EXERCISES, M5_LESSONS } from './m5';
 import { M6_EXERCISES, M6_LESSONS } from './m6';
 import { M7_EXERCISES, M7_LESSONS } from './m7';
 import { M8_EXERCISES, M8_LESSONS } from './m8';
+import { M9_EXERCISES, M9_LESSONS } from './m9';
 import { SERVICE_MONTH } from './practiceSet';
 import type { Exercise, LearnModule } from './types';
 
@@ -108,7 +109,16 @@ export const MODULES: LearnModule[] = [
     lessons: M8_LESSONS,
     exercises: M8_EXERCISES,
   },
-  planned('m9', '9', 'Plant and intangible assets', 'Capitalization, depreciation methods, disposals, impairment and amortization.', ['Depreciation', 'Disposals'], 'M8'),
+  {
+    id: 'm9',
+    number: '9',
+    title: 'Plant and intangible assets',
+    summary: 'Cost of plant assets, straight-line, units-of-output and declining-balance depreciation, partial years, revisions, disposals, impairment and intangibles.',
+    chapter: '9',
+    topics: ['Capitalization', 'Depreciation methods', 'Disposals', 'Impairment', 'Intangibles'],
+    lessons: M9_LESSONS,
+    exercises: M9_EXERCISES,
+  },
   planned('m10', '10', 'Liabilities', 'Current liabilities, payroll, notes, bonds, leases and contingencies.', ['Bonds', 'Payroll'], 'M9'),
   planned('m11', '11', 'Stockholders’ equity: paid-in capital', 'Issuing common and preferred stock, treasury stock and book value per share.', ['Stock issuance', 'Treasury stock'], 'M10'),
   planned('m12', '12', 'Income and changes in retained earnings', 'Dividends, stock splits, discontinued operations, EPS and comprehensive income.', ['Dividends', 'EPS'], 'M10'),

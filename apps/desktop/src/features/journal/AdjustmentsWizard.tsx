@@ -86,7 +86,10 @@ function defaults(kind: WizardKind, chart: Chart, balance: (id: string) => numbe
       return f(suggest(chart, { name: /^Supplies Expense/i, subtypes: ['operating_expense'] }), sup, { a: balance(sup) });
     }
     case 'depreciation': {
-      const accum = suggest(chart, { subtypes: ['contra_asset'], name: /Accumulated Depreciation/i });
+      // The depreciable asset with the largest balance, and its accumulated depreciation account.
+      const pairs = chart.accounts.filter((a) => a.isActive && a.subtype === 'contra_asset' && /Accumulated Depreciation/i.test(a.name) && a.contraOfId);
+      const best = [...pairs].sort((x, y) => balance(y.contraOfId!) - balance(x.contraOfId!))[0];
+      const accum = best?.id ?? suggest(chart, { subtypes: ['contra_asset'], name: /Accumulated Depreciation/i });
       const asset = chart.get(accum)?.contraOfId ?? '';
       return f(suggest(chart, { name: /^Depreciation Expense/i }), accum, { a: balance(asset), b: 0, n1: 5, n2: 1 });
     }

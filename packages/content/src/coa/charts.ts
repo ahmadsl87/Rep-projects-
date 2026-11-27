@@ -41,8 +41,13 @@ const CORE: Seed[] = [
     contraOfId: 'equipment',
     description: 'Total depreciation recorded on equipment to date (contra asset).',
   }),
+  a('land', '1600', 'Land', 'ppe', { description: 'Not depreciated: land does not wear out.' }),
+  a('buildings', '1650', 'Buildings', 'ppe'),
+  a('accum_dep_buildings', '1660', 'Accumulated Depreciation, Buildings', 'contra_asset', { contraOfId: 'buildings' }),
   a('vehicles', '1750', 'Vehicles', 'ppe'),
   a('accum_dep_vehicles', '1760', 'Accumulated Depreciation, Vehicles', 'contra_asset', { contraOfId: 'vehicles' }),
+  a('patents', '1800', 'Patents', 'intangible', { description: 'Exclusive rights to an invention, amortized over the shorter of legal and useful life.' }),
+  a('accum_amort_patents', '1810', 'Accumulated Amortization, Patents', 'contra_asset', { contraOfId: 'patents' }),
   a('accounts_payable', '2010', 'Accounts Payable', 'current_liability', {
     systemRole: 'ap_control',
     description: 'Amounts owed to suppliers for purchases on credit.',
@@ -74,6 +79,7 @@ const CORE: Seed[] = [
   a('utilities_expense', '6050', 'Utilities Expense', 'operating_expense'),
   a('advertising_expense', '6060', 'Advertising Expense', 'operating_expense'),
   a('depreciation_expense', '6070', 'Depreciation Expense', 'operating_expense'),
+  a('amortization_expense', '6075', 'Amortization Expense', 'operating_expense'),
   a('bad_debt_expense', '6080', 'Bad Debt Expense', 'operating_expense'),
   a('payroll_tax_expense', '6090', 'Payroll Tax Expense', 'operating_expense'),
   a('repairs_expense', '6100', 'Repairs and Maintenance Expense', 'operating_expense'),
@@ -83,6 +89,7 @@ const CORE: Seed[] = [
   a('interest_expense', '7010', 'Interest Expense', 'other_expense'),
   a('gain_on_disposal', '7100', 'Gain on Disposal of Assets', 'gain'),
   a('loss_on_disposal', '7200', 'Loss on Disposal of Assets', 'loss'),
+  a('impairment_loss', '7250', 'Impairment Loss', 'loss'),
   a('income_tax_expense', '8010', 'Income Tax Expense', 'income_tax'),
 ];
 

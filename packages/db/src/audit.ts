@@ -23,7 +23,8 @@ export type AuditAction =
   | 'year_close'
   | 'contact_add'
   | 'item_add'
-  | 'document_post';
+  | 'document_post'
+  | 'asset_add';
 
 export interface AuditRecord {
   seq: number;

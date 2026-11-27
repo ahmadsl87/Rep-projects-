@@ -14,6 +14,7 @@ import { useSession, useOpenSession } from '../session/SessionContext';
 import { parsePracticeRef } from '@ledgerlab/content';
 import { PracticePage } from '../features/practice/PracticePage';
 import { BankingPage } from '../features/banking/BankingPage';
+import { FixedAssetsPage } from '../features/assets/FixedAssetsPage';
 import { InventoryPage } from '../features/trade/InventoryPage';
 import { TradePage } from '../features/trade/TradePage';
 import { NAV, PRACTICE_NAV, type ViewId } from './nav';
@@ -103,6 +104,8 @@ export function Shell() {
         return <InventoryPage />;
       case 'banking':
         return <BankingPage />;
+      case 'fixedAssets':
+        return <FixedAssetsPage />;
       case 'practice':
         return practice ? (
           <PracticePage
