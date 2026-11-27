@@ -9,7 +9,12 @@ import {
   type IncomeStatementFormat,
   type TrialBalanceKind,
 } from '@ledgerlab/engine';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useToast } from '../../components/Toast';
+import { toPdf } from '../../lib/export/pdf';
+import { tableFromElement, toCsv } from '../../lib/export/table';
+import { toXlsx } from '../../lib/export/xlsx';
+import { useSession } from '../../session/SessionContext';
 import { Icon } from '../../components/Icon';
 import { formatDate, useMoney } from '../../lib/format';
 import { useCompanyInfo, useLedgerData } from '../../session/queries';
@@ -52,6 +57,9 @@ export function ReportsPage() {
   const to = toState ?? defaults.to;
   const [tbKind, setTbKind] = useState<TrialBalanceKind>('adjusted');
   const [isFormat, setIsFormat] = useState<IncomeStatementFormat>('multi_step');
+  const output = useRef<HTMLDivElement>(null);
+  const { platform } = useSession();
+  const toast = useToast();
 
   if (!data || !info) return null;
   const usesRange = report === 'is' || report === 're' || report === 'ws' || report === 'cf' || report === 'an';
@@ -64,7 +72,25 @@ export function ReportsPage() {
           <p className="muted">Built directly from posted entries. Post or void an entry and these update immediately.</p>
         </div>
         <span className="spacer" />
-        <button className="btn" onClick={() => window.print()}><Icon name="print" size={16} /> Print / Save as PDF</button>
+        <button className="btn" onClick={() => window.print()}><Icon name="print" size={16} /> Print</button>
+        <ExportMenu
+          disabled={report === 'sched'}
+          onExport={async (kind) => {
+            const el = output.current;
+            if (!el) return;
+            const table = tableFromElement(el);
+            const title = REPORTS.find(([id]) => id === report)?.[1] ?? 'Report';
+            if (!table.heading.length) table.heading.push(info.name, title, to ? `As of ${formatDate(to)}` : '');
+            const base = `${info.name} ${title} ${to}`.replace(/[^\p{L}\p{N} _.-]+/gu, '').trim();
+            const data = kind === 'xlsx' ? toXlsx(table, title, info.minorUnits) : kind === 'pdf' ? toPdf(table) : new TextEncoder().encode(`\ufeff${toCsv(table)}`);
+            try {
+              const where = await platform.saveFile({ defaultName: `${base}.${kind}`, filterName: kind === 'xlsx' ? 'Excel workbook' : kind === 'pdf' ? 'PDF document' : 'CSV file', extension: kind, data });
+              if (where) toast(`Exported ${title} to ${where}`);
+            } catch (e) {
+              toast(e instanceof Error ? e.message : String(e), 'error');
+            }
+          }}
+        />
       </div>
       <div className="tabs no-print" role="tablist">
         {REPORTS.map(([id, label]) => (
@@ -94,6 +120,7 @@ export function ReportsPage() {
       </div>}
 
       {report === 'sched' && <SchedulesReport />}
+      <div ref={output}>
       {to && report === 'tb' && <TrialBalanceReport data={data} company={info.name} asOf={to} kind={tbKind} periodStart={from} />}
       {to && from && report === 'ws' && <WorksheetReport data={data} company={info.name} from={from} to={to} />}
       {to && from && report === 'is' && <IncomeStatementReport data={data} company={info.name} from={from} to={to} format={isFormat} />}
@@ -102,6 +129,17 @@ export function ReportsPage() {
       {to && from && report === 'an' && <AnalysisReport data={data} company={info.name} from={from} to={to} />}
       {to && report === 'ar' && <AgingReport company={info.name} asOf={to} />}
       {to && report === 'bs' && <BalanceSheetReport data={data} company={info.name} asOf={to} />}
+      </div>
+    </div>
+  );
+}
+
+function ExportMenu({ onExport, disabled }: { onExport: (kind: 'xlsx' | 'pdf' | 'csv') => void; disabled?: boolean }) {
+  return (
+    <div className="segmented" role="group" aria-label="Export">
+      {(['xlsx', 'pdf', 'csv'] as const).map((k) => (
+        <button key={k} disabled={disabled} onClick={() => onExport(k)} title={`Export the report as ${k.toUpperCase()}`}>{k === 'xlsx' ? 'Excel' : k.toUpperCase()}</button>
+      ))}
     </div>
   );
 }

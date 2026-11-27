@@ -49,6 +49,21 @@ export const tauriPlatform: Platform = {
 
   openPath: openAt,
 
+  async saveFile({ defaultName, filterName, extension, data }) {
+    const path = await saveDialog({ title: 'Save', defaultPath: defaultName, filters: [{ name: filterName, extensions: [extension] }] });
+    if (!path) return null;
+    await invoke('write_export', { path, contents: Array.from(data) });
+    return path;
+  },
+
+  async openTextFile({ filterName, extensions }) {
+    const picked = await openDialog({ multiple: false, directory: false, filters: [{ name: filterName, extensions }] });
+    const path = typeof picked === 'string' ? picked : null;
+    if (!path) return null;
+    const text = await invoke<string>('read_import', { path });
+    return { name: path.split(/[\\/]/).pop() ?? path, text };
+  },
+
   async backup(session) {
     const stamp = new Date().toISOString().slice(0, 10);
     const path = await saveDialog({ title: 'Back up company file', defaultPath: `${session.label} backup ${stamp}.llco`, filters: FILTERS });

@@ -88,6 +88,30 @@ export const browserPlatform: Platform = {
     return session;
   },
 
+  async saveFile({ defaultName, data }) {
+    const url = URL.createObjectURL(new Blob([data as BlobPart]));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = defaultName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    return defaultName;
+  },
+
+  openTextFile({ extensions }) {
+    return new Promise((resolve) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = extensions.map((e) => `.${e}`).join(',');
+      input.addEventListener('change', async () => {
+        const f = input.files?.[0];
+        resolve(f ? { name: f.name, text: await f.text() } : null);
+      }, { once: true });
+      input.addEventListener('cancel', () => resolve(null), { once: true });
+      input.click();
+    });
+  },
+
   async backup(session) {
     const driver = drivers.get(session);
     if (!driver) throw new Error('No open database for this session');

@@ -29,6 +29,16 @@ export interface AttemptInput {
   maxScore: number;
   hintsUsed: number;
   startedAt: string;
+  /** Set when the attempt was made for an assignment. */
+  packId?: string;
+  assignmentId?: string;
+}
+
+export interface StoredPack {
+  id: string;
+  title: string;
+  json: string;
+  importedAt: string;
 }
 
 export interface AttemptRecord extends AttemptInput {
@@ -103,14 +113,14 @@ export class AppDatabase {
     if (!(a.maxScore > 0) || a.score < 0 || a.score > a.maxScore) throw new RangeError('score must be between 0 and maxScore, and maxScore must be positive');
     const rec: AttemptRecord = { ...a, id: this.newId(), submittedAt: this.now() };
     await this.driver.run(
-      `INSERT INTO attempts (id, profile_id, exercise_id, module_id, stage, content_version, seed, response_json, score, max_score, hints_used, started_at, submitted_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [rec.id, LOCAL_PROFILE, a.exerciseId, a.moduleId, a.stage, a.contentVersion, a.seed, JSON.stringify(a.response), a.score, a.maxScore, a.hintsUsed, a.startedAt, rec.submittedAt],
+      `INSERT INTO attempts (id, profile_id, exercise_id, module_id, stage, content_version, seed, response_json, score, max_score, hints_used, started_at, submitted_at, pack_id, assignment_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [rec.id, LOCAL_PROFILE, a.exerciseId, a.moduleId, a.stage, a.contentVersion, a.seed, JSON.stringify(a.response), a.score, a.maxScore, a.hintsUsed, a.startedAt, rec.submittedAt, a.packId ?? null, a.assignmentId ?? null],
     );
     return rec;
   }
 
-  async attempts(filter: { exerciseId?: string; moduleId?: string } = {}): Promise<AttemptRecord[]> {
+  async attempts(filter: { exerciseId?: string; moduleId?: string; packId?: string; assignmentId?: string } = {}): Promise<AttemptRecord[]> {
     const where = ['profile_id = ?'];
     const params: string[] = [LOCAL_PROFILE];
     if (filter.exerciseId) {
@@ -120,6 +130,14 @@ export class AppDatabase {
     if (filter.moduleId) {
       where.push('module_id = ?');
       params.push(filter.moduleId);
+    }
+    if (filter.packId) {
+      where.push('pack_id = ?');
+      params.push(filter.packId);
+    }
+    if (filter.assignmentId) {
+      where.push('assignment_id = ?');
+      params.push(filter.assignmentId);
     }
     const rows = await this.driver.query<Record<string, string | number>>(`SELECT * FROM attempts WHERE ${where.join(' AND ')} ORDER BY submitted_at, id`, params);
     return rows.map((r) => ({
@@ -135,6 +153,8 @@ export class AppDatabase {
       hintsUsed: r.hints_used as number,
       startedAt: r.started_at as string,
       submittedAt: r.submitted_at as string,
+      ...(r.pack_id ? { packId: r.pack_id as string } : {}),
+      ...(r.assignment_id ? { assignmentId: r.assignment_id as string } : {}),
     }));
   }
 
@@ -146,6 +166,32 @@ export class AppDatabase {
       [LOCAL_PROFILE],
     );
     return new Map(rows.map((r) => [r.exercise_id, { exerciseId: r.exercise_id, attempts: r.n, best: r.best, lastAt: r.last_at }]));
+  }
+
+  // ── Assignment packs (verified by the caller before saving) ──────
+
+  async savePack(p: { id: string; title: string; json: string }): Promise<void> {
+    await this.driver.run('INSERT INTO packs (id, title, json, imported_at) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET title = excluded.title, json = excluded.json, imported_at = excluded.imported_at', [p.id, p.title, p.json, this.now()]);
+  }
+
+  async packs(): Promise<StoredPack[]> {
+    const rows = await this.driver.query<{ id: string; title: string; json: string; imported_at: string }>('SELECT * FROM packs ORDER BY imported_at');
+    return rows.map((r) => ({ id: r.id, title: r.title, json: r.json, importedAt: r.imported_at }));
+  }
+
+  /** Remove a pack. Attempts made for it are kept (they remain in the history). */
+  async removePack(id: string): Promise<void> {
+    await this.driver.run('DELETE FROM packs WHERE id = ?', [id]);
+  }
+
+  async setting(key: string): Promise<string | null> {
+    const rows = await this.driver.query<{ value: string }>('SELECT value FROM settings WHERE key = ?', [key]);
+    return rows[0]?.value ?? null;
+  }
+
+  async setSetting(key: string, value: string | null): Promise<void> {
+    if (value === null) await this.driver.run('DELETE FROM settings WHERE key = ?', [key]);
+    else await this.driver.run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, value]);
   }
 
   async close(): Promise<void> {

@@ -56,3 +56,25 @@ describe('AppDatabase', () => {
     await again.close();
   });
 });
+
+describe('assignment storage (migration 2)', () => {
+  it('stores packs, settings and assignment attempts', async () => {
+    const { NodeSqliteDriver } = await import('../src/drivers/nodeSqlite');
+    const { AppDatabase } = await import('../src');
+    const db = await AppDatabase.open(new NodeSqliteDriver(':memory:'));
+    await db.savePack({ id: 'p1', title: 'Week 1', json: '{}' });
+    await db.savePack({ id: 'p1', title: 'Week 1 (updated)', json: '{"v":2}' });
+    expect((await db.packs()).map((p) => p.title)).toEqual(['Week 1 (updated)']);
+    await db.setSetting('instructor.password', 'hash');
+    expect(await db.setting('instructor.password')).toBe('hash');
+    await db.setSetting('instructor.password', null);
+    expect(await db.setting('instructor.password')).toBeNull();
+    await db.recordAttempt({ exerciseId: 'm1.x', moduleId: 'm1', stage: 'case', contentVersion: 1, seed: 1, response: {}, score: 1, maxScore: 2, hintsUsed: 0, startedAt: '2026-01-01T00:00:00Z', packId: 'p1', assignmentId: 'a1' });
+    await db.recordAttempt({ exerciseId: 'm1.x', moduleId: 'm1', stage: 'case', contentVersion: 1, seed: 1, response: {}, score: 2, maxScore: 2, hintsUsed: 0, startedAt: '2026-01-01T00:00:00Z' });
+    const mine = await db.attempts({ packId: 'p1', assignmentId: 'a1' });
+    expect(mine.map((a) => [a.score, a.assignmentId])).toEqual([[1, 'a1']]);
+    await db.removePack('p1');
+    expect(await db.packs()).toEqual([]);
+    expect(await db.attempts({ exerciseId: 'm1.x' })).toHaveLength(2);
+  });
+});

@@ -57,6 +57,10 @@ export interface Platform {
   closeCompany(session: Session): Promise<void>;
   /** The learner's progress database (one per computer user). */
   openAppDatabase(): Promise<AppDatabase>;
+  /** Save an export (.csv, .xlsx, .pdf, .llpack); returns the name or path, or null if cancelled. */
+  saveFile(options: { defaultName: string; filterName: string; extension: string; data: Uint8Array }): Promise<string | null>;
+  /** Pick and read a text file (.llpack or .csv); null if cancelled. */
+  openTextFile(options: { filterName: string; extensions: string[] }): Promise<{ name: string; text: string } | null>;
 }
 
 export class OpenError extends Error {

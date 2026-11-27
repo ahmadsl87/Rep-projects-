@@ -9,8 +9,16 @@ import { MoneyFormatOverride } from '../../lib/format';
 import { useAppMutation, useLearnStats, useLessonStatus, useProfile } from '../../session/AppData';
 import { Blocks } from './Blocks';
 import { ExerciseRunner } from './ExerciseRunner';
+import { AssignmentsPanel, AssignmentView, exerciseIn, localToday, studentSeed, useAssignmentAttempts, usePacks, type LoadedPack } from './Assignments';
+import { solutionsRevealed, type Assignment } from '@ledgerlab/content';
+import { InstructorPage } from '../instructor/InstructorPage';
 
-type Route = { to: 'home' } | { to: 'module'; id: string } | { to: 'lesson'; moduleId: string; lessonId: string } | { to: 'exercise'; moduleId: string; exerciseId: string };
+type Route =
+  | { to: 'home' }
+  | { to: 'assignment'; packId: string; assignmentId: string }
+  | { to: 'assignment-item'; packId: string; assignmentId: string; exerciseId: string }
+  | { to: 'instructor' }
+  | { to: 'module'; id: string } | { to: 'lesson'; moduleId: string; lessonId: string } | { to: 'exercise'; moduleId: string; exerciseId: string };
 
 const MASTERY_LABEL: Record<Mastery, string> = { not_started: 'Not started', learning: 'Learning', practiced: 'Practiced', mastered: 'Mastered' };
 const USD = { currency: 'USD', minorUnits: 2 };
@@ -32,6 +40,10 @@ export function LearnPage() {
   } else if (route.to === 'exercise') {
     const ex = exerciseById(route.exerciseId);
     body = ex ? <ExerciseRunner key={ex.id} exercise={ex} onBack={() => setRoute({ to: 'module', id: route.moduleId })} /> : null;
+  } else if (route.to === 'assignment' || route.to === 'assignment-item') {
+    body = <AssignmentRoute route={route} go={setRoute} />;
+  } else if (route.to === 'instructor') {
+    body = <InstructorPage onBack={() => setRoute({ to: 'home' })} />;
   } else {
     body = <Home go={setRoute} />;
   }
@@ -39,6 +51,34 @@ export function LearnPage() {
     <MoneyFormatOverride.Provider value={USD}>
       <div className="page learn">{body}</div>
     </MoneyFormatOverride.Provider>
+  );
+}
+
+function AssignmentRoute({ route, go }: { route: Extract<Route, { to: 'assignment' | 'assignment-item' }>; go: (r: Route) => void }) {
+  const { data } = usePacks();
+  const lp = data?.loaded.find((l) => l.pack.id === route.packId);
+  const a = lp?.pack.assignments.find((x) => x.id === route.assignmentId);
+  if (!lp || !a) return data ? <p className="muted">This assignment is no longer available.</p> : null;
+  if (route.to === 'assignment') return <AssignmentView lp={lp} assignment={a} onBack={() => go({ to: 'home' })} onRun={(exerciseId) => go({ ...route, to: 'assignment-item', exerciseId })} />;
+  return <AssignmentItem lp={lp} assignment={a} exerciseId={route.exerciseId} onBack={() => go({ to: 'assignment', packId: route.packId, assignmentId: route.assignmentId })} />;
+}
+
+function AssignmentItem({ lp, assignment: a, exerciseId, onBack }: { lp: LoadedPack; assignment: Assignment; exerciseId: string; onBack: () => void }) {
+  const { data: profile } = useProfile();
+  const { data: attempts } = useAssignmentAttempts(lp.pack.id);
+  const ex = exerciseIn(lp, exerciseId);
+  const item = a.items.find((i) => i.exerciseId === exerciseId);
+  if (!ex || !item || !profile || !attempts) return null;
+  const used = attempts.filter((x) => x.assignmentId === a.id && x.exerciseId === exerciseId).length;
+  const seed = item.seed ?? studentSeed(`${profile.studentId ?? ''}|${profile.displayName}`, a.id, exerciseId);
+  return (
+    <ExerciseRunner
+      key={`${a.id}-${exerciseId}`}
+      exercise={ex}
+      backLabel={`Back to ${a.title}`}
+      onBack={onBack}
+      assignment={{ packId: lp.pack.id, assignmentId: a.id, title: a.title, seed, locked: !solutionsRevealed(a, localToday()), attemptsLeft: a.attemptsAllowed === null ? null : a.attemptsAllowed - used }}
+    />
   );
 }
 
@@ -73,6 +113,8 @@ function Home({ go }: { go: (r: Route) => void }) {
           <h1>Learn</h1>
           <p className="muted">Each module has concept lessons, a worked example, guided practice with hints, and an independent case set. Practice happens with the same tools as the real software.</p>
         </div>
+        <span className="spacer" />
+        <button className="btn" onClick={() => go({ to: 'instructor' })}><Icon name="lock" size={16} /> Instructor</button>
       </div>
       <section className="card card-body row wrap" aria-label="Your progress">
         <Icon name="learn" size={22} />
@@ -98,6 +140,7 @@ function Home({ go }: { go: (r: Route) => void }) {
           <ProgressBar value={overall} label="Overall progress" />
         </div>
       </section>
+      <AssignmentsPanel onOpen={(packId, assignmentId) => go({ to: 'assignment', packId, assignmentId })} />
       <div className="module-grid">
         {MODULES.map((m) => {
           const p = progressOf(m);

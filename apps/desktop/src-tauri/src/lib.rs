@@ -83,19 +83,58 @@ fn db_exec(state: State<'_, Connections>, script: String, handle: Option<String>
     with_conn(&state, handle, |c| db::exec(c, &script))
 }
 
+/// File types the app may write or read outside company files (exports, assignment packs, results).
+const EXPORT_EXTENSIONS: &[&str] = &["llpack", "csv", "xlsx", "pdf"];
+const MAX_READ_BYTES: u64 = 10 * 1024 * 1024;
+
+fn check_extension(path: &str) -> Result<(), String> {
+    let ext = std::path::Path::new(path).extension().and_then(|e| e.to_str()).map(|e| e.to_ascii_lowercase());
+    match ext {
+        Some(e) if EXPORT_EXTENSIONS.contains(&e.as_str()) => Ok(()),
+        _ => Err(format!("LedgerLab can only save or open {} files here.", EXPORT_EXTENSIONS.join(", "))),
+    }
+}
+
+/// Write an export (the path comes from a native save dialog).
+#[tauri::command]
+fn write_export(path: String, contents: Vec<u8>) -> Result<(), String> {
+    check_extension(&path)?;
+    std::fs::write(&path, contents).map_err(|e| format!("Could not save the file: {e}"))
+}
+
+/// Read an assignment pack or results file (the path comes from a native open dialog).
+#[tauri::command]
+fn read_import(path: String) -> Result<String, String> {
+    check_extension(&path)?;
+    let meta = std::fs::metadata(&path).map_err(|e| format!("Could not open the file: {e}"))?;
+    if meta.len() > MAX_READ_BYTES {
+        return Err("The file is too large.".into());
+    }
+    std::fs::read_to_string(&path).map_err(|e| format!("Could not read the file as text: {e}"))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(Connections::default())
-        .invoke_handler(tauri::generate_handler![db_open, app_db_open, db_close, db_query, db_run, db_batch, db_exec])
+        .invoke_handler(tauri::generate_handler![db_open, app_db_open, db_close, db_query, db_run, db_batch, db_exec, write_export, read_import])
         .run(tauri::generate_context!())
         .expect("error while running LedgerLab");
 }
 
 #[cfg(test)]
 mod tests {
-    use super::handle_of;
+    use super::{check_extension, handle_of};
+
+    #[test]
+    fn exports_are_limited_to_known_file_types() {
+        assert!(check_extension("/tmp/results.CSV").is_ok());
+        assert!(check_extension("/tmp/pack.llpack").is_ok());
+        assert!(check_extension("/tmp/company.llco").is_err());
+        assert!(check_extension("/etc/passwd").is_err());
+        assert!(check_extension("/tmp/x.sh").is_err());
+    }
 
     #[test]
     fn only_known_handles_are_accepted() {

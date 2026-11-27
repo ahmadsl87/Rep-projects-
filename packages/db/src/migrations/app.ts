@@ -1,8 +1,8 @@
 /**
  * App database (one per computer user): learning profile, lesson status and
  * exercise attempts. The built-in lesson and exercise catalog lives in
- * @ledgerlab/content (code, versioned with the app); instructor-authored
- * exercises and assignments are added here in a later migration (M12).
+ * @ledgerlab/content (code, versioned with the app); instructor
+ * assignment packs and settings were added in migration 2.
  */
 import type { Migration } from '../migrate';
 
@@ -45,4 +45,25 @@ CREATE INDEX ix_attempts_exercise ON attempts(profile_id, exercise_id);
 CREATE INDEX ix_attempts_module ON attempts(profile_id, module_id);
 `;
 
-export const APP_MIGRATIONS: readonly Migration[] = [{ version: 1, name: 'learning progress', sql: V1 }];
+const V2 = /* sql */ `
+-- Assignment packs imported from an instructor (the signed JSON is kept as received).
+CREATE TABLE packs (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  json TEXT NOT NULL,
+  imported_at TEXT NOT NULL
+);
+-- App-level settings (e.g. the instructor password hash).
+CREATE TABLE settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+ALTER TABLE attempts ADD COLUMN assignment_id TEXT;
+ALTER TABLE attempts ADD COLUMN pack_id TEXT;
+CREATE INDEX ix_attempts_assignment ON attempts(profile_id, pack_id, assignment_id, exercise_id);
+`;
+
+export const APP_MIGRATIONS: readonly Migration[] = [
+  { version: 1, name: 'learning progress', sql: V1 },
+  { version: 2, name: 'assignment packs and settings', sql: V2 },
+];

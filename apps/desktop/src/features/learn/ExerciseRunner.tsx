@@ -3,7 +3,7 @@
  * it with instant explanations, and records the attempt. Guided practice
  * offers step-by-step hints and a model answer; case exercises do not.
  */
-import { chartFor, gradeExercise, modelAnswer, randomSeed, type Exercise, type ExerciseInstance, type ExerciseResponse } from '@ledgerlab/content';
+import { chartFor, gradeLocked, modelAnswer, randomSeed, type Exercise, type ExerciseInstance, type ExerciseResponse } from '@ledgerlab/content';
 import type { Feedback, Grade } from '@ledgerlab/grader';
 import { useMemo, useRef, useState } from 'react';
 import { AccountPicker } from '../../components/AccountPicker';
@@ -17,11 +17,23 @@ import { Blocks, Rich } from './Blocks';
 
 type Answers = Record<string, unknown>;
 
-export function ExerciseRunner({ exercise, onBack }: { exercise: Exercise; onBack: () => void }) {
+/** Running an exercise as part of an instructor's assignment. */
+export interface AssignmentRun {
+  packId: string;
+  assignmentId: string;
+  title: string;
+  seed: number;
+  /** Answer keys locked: feedback says right/wrong only; no solution. */
+  locked: boolean;
+  /** null = unlimited. */
+  attemptsLeft: number | null;
+}
+
+export function ExerciseRunner({ exercise, onBack, assignment, backLabel }: { exercise: Exercise; onBack: () => void; assignment?: AssignmentRun; backLabel?: string }) {
   const toast = useToast();
   const { fmt } = useMoney();
   const { data: stats } = useLearnStats();
-  const [seed, setSeed] = useState(randomSeed);
+  const [seed, setSeed] = useState(() => assignment?.seed ?? randomSeed());
   const instance = useMemo(() => exercise.build(seed), [exercise, seed]);
   const [answers, setAnswers] = useState<Answers>({});
   const [grade, setGrade] = useState<Grade | null>(null);
@@ -34,8 +46,10 @@ export function ExerciseRunner({ exercise, onBack }: { exercise: Exercise; onBac
 
   const response = { kind: instance.spec.kind, answers } as ExerciseResponse;
 
+  const outOfAttempts = assignment?.attemptsLeft !== undefined && assignment.attemptsLeft !== null && assignment.attemptsLeft <= 0;
   const check = async () => {
-    const g = gradeExercise(instance, response, (m) => fmt(m, { symbol: true }));
+    if (outOfAttempts) return;
+    const g = gradeLocked(instance, response, assignment?.locked ?? false, (m) => fmt(m, { symbol: true }));
     setGrade(g);
     if (showingSolution) return; // the model answer is not a real attempt
     try {
@@ -50,6 +64,7 @@ export function ExerciseRunner({ exercise, onBack }: { exercise: Exercise; onBac
         maxScore: g.maxScore,
         hintsUsed: hintsShown,
         startedAt: startedAt.current,
+        ...(assignment && { packId: assignment.packId, assignmentId: assignment.assignmentId }),
       });
     } catch (e) {
       toast(`Your result could not be saved: ${e instanceof Error ? e.message : String(e)}`, 'error');
@@ -83,11 +98,12 @@ export function ExerciseRunner({ exercise, onBack }: { exercise: Exercise; onBac
     <div className="stack" style={{ gap: 16 }}>
       <div className="page-header">
         <div className="titles">
-          <button className="btn btn-ghost btn-sm" onClick={onBack} style={{ alignSelf: 'flex-start' }}>← Back to module</button>
+          <button className="btn btn-ghost btn-sm" onClick={onBack} style={{ alignSelf: 'flex-start' }}>← {backLabel ?? 'Back to module'}</button>
           <h1>{exercise.title}</h1>
           <p className="muted">
             <span className={`badge ${guided ? 'adjusting' : 'closing'}`}>{guided ? 'Guided practice' : 'Case'}</span> {exercise.summary}
-            {best && <span className="small"> · best so far {Math.round(best.best * 100)}% ({best.attempts} attempt{best.attempts === 1 ? '' : 's'})</span>}
+            {best && !assignment && <span className="small"> · best so far {Math.round(best.best * 100)}% ({best.attempts} attempt{best.attempts === 1 ? '' : 's'})</span>}
+            {assignment && <span className="small"> · Assignment: {assignment.title}{assignment.attemptsLeft !== null ? ` · ${assignment.attemptsLeft} attempt${assignment.attemptsLeft === 1 ? '' : 's'} left` : ''}{assignment.locked ? ' · answer key locked' : ''}</span>}
           </p>
         </div>
       </div>
@@ -115,11 +131,12 @@ export function ExerciseRunner({ exercise, onBack }: { exercise: Exercise; onBac
       {grade && <Result grade={grade} practiceOnly={showingSolution} />}
 
       <div className="row wrap">
-        <button className="btn btn-post" onClick={() => void check()}>
-          <Icon name="check" size={16} /> Check answers <kbd>{MOD}+↵</kbd>
+        <button className="btn btn-post" onClick={() => void check()} disabled={outOfAttempts}>
+          <Icon name="check" size={16} /> {assignment ? 'Submit' : 'Check answers'} <kbd>{MOD}+↵</kbd>
         </button>
-        <button className="btn" onClick={another}>Try another version</button>
-        {guided && grade && !grade.correct && !showingSolution && <button className="btn btn-ghost" onClick={showSolution}>Show the solution</button>}
+        {outOfAttempts && <span className="muted small">No attempts left for this assignment.</span>}
+        {!assignment && <button className="btn" onClick={another}>Try another version</button>}
+        {(guided || (assignment && !assignment.locked)) && grade && !grade.correct && !showingSolution && !(assignment?.locked) && <button className="btn btn-ghost" onClick={showSolution}>Show the solution</button>}
         <span className="spacer" />
         <span className="muted small">Version {seed}</span>
       </div>
