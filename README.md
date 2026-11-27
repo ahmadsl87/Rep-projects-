@@ -30,6 +30,7 @@ A desktop financial accounting learning app that works like small-business accou
 | M10 | Modules 11–12 equity: stock issues, dividends and arrears, treasury stock, stock dividends and splits, EPS, retained earnings | Done |
 | M11 | Modules 13–14: statement of cash flows (indirect and direct, from the journal) and ratio analysis dashboard | Done |
 | M12 | Instructor mode (password, assignment packs, due dates, attempt limits, locked keys, custom problems, results CSV with check codes) and report export to Excel, PDF and CSV | Done |
+| M13 | CI (GitHub Actions: tests on every push; release builds for macOS Apple Silicon and Intel, Windows, Linux), docs/BUILD.md with packaging and signing, native Linux rebuild and smoke test | Done (macOS/Windows builds not run here) |
 
 ## Development
 
