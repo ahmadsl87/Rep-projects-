@@ -3,7 +3,7 @@
   "private": true,
   "description": "LedgerLab: a desktop financial accounting learning app",
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22.13" },
   "scripts": {
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck"

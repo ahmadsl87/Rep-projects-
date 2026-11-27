@@ -37,7 +37,7 @@ Items marked **[Decision]** need your input. Items marked **[Unverified]** are t
 | Database | SQLite through **rusqlite (bundled)** behind a few custom Tauri commands | See §2.1 |
 | PDF export | pdfmake (generated in JS) | Same output on both operating systems; does not depend on webview print support |
 | Excel export | ExcelJS (MIT) | Real `.xlsx` files with number formats |
-| Tests | Vitest (engine, grader, DB through better-sqlite3), Playwright (UI smoke tests), `cargo test` (Rust commands) | |
+| Tests | Vitest (engine, grader, DB through Node's built-in `node:sqlite`), Playwright (UI smoke tests), `cargo test` (Rust commands) | `node:sqlite` replaced better-sqlite3 in M1: no native build step |
 | Packaging and CI | `tauri build`, GitHub Actions matrix (macos-latest, windows-latest) with `tauri-action` | |
 
 ### 2.1 Why custom Rust SQLite commands instead of `tauri-plugin-sql`
@@ -45,13 +45,13 @@ Items marked **[Decision]** need your input. Items marked **[Unverified]** are t
 Posting a journal entry must be atomic: header, lines, document status and audit log all succeed or none do. The official SQL plugin runs on a connection pool, and I believe multi-statement transactions run from JavaScript are not guaranteed to stay on one connection **[Unverified; I will test this before relying on either option]**. To avoid the problem, the Rust side exposes a small, typed surface:
 
 - `db_open(path)` / `db_close()` / `db_create(path, template)`
-- `db_query(sql, params)` → rows (read-only)
-- `db_tx(statements[])` → runs a batch inside a single `BEGIN IMMEDIATE … COMMIT` on one connection
-- `company_backup(dest)` uses the SQLite online backup API, so the copy is consistent even while the file is open
+- `db_query(sql, params)` → rows; `db_run(sql, params)`; `db_exec(script)` (migrations)
+- `db_batch(statements[])` → runs a batch inside a single `BEGIN IMMEDIATE … COMMIT` on one connection
+- Backup uses SQLite `VACUUM INTO`, so the copy is consistent even while the file is open (chosen in M1 because it works the same in Node and Rust)
 - `company_restore(src)` validates the schema version and integrity (`PRAGMA integrity_check`) before replacing anything
 - `hash_password` / `verify_password` (Argon2id), and `encrypt_blob` / `decrypt_blob` (AES-256-GCM) for instructor keys
 
-The TypeScript DB layer talks to an interface (`SqlDriver`). It has two implementations: Tauri IPC in the app, and better-sqlite3 in tests. All schema and repository logic is therefore tested in Node without launching the app.
+The TypeScript DB layer talks to an interface (`SqlDriver`). It has two implementations: Tauri IPC in the app, and Node's built-in `node:sqlite` in tests. All schema and repository logic is therefore tested in Node without launching the app.
 
 ---
 
@@ -103,7 +103,7 @@ The TypeScript DB layer talks to an interface (`SqlDriver`). It has two implemen
 ```
 Form / manual JE ─► Draft (editable, stored with status 'draft')
                   ─► validate() → errors[] / warnings[]
-                  ─► post(): in ONE db_tx
+                  ─► post(): in ONE db_batch
                         • assign entry_no (gap-free sequence per company)
                         • insert journal_entry + journal_lines (status 'posted')
                         • update the source document (status, je_id)
@@ -601,7 +601,7 @@ ledgerlab/
 │  ├─ grader/                   # @ledgerlab/grader
 │  ├─ db/                       # @ledgerlab/db — migrations/*.sql, repositories, SqlDriver
 │  │  ├─ migrations/company/  migrations/app/
-│  │  ├─ src/drivers/tauri.ts  src/drivers/betterSqlite.ts
+│  │  ├─ src/drivers/tauri.ts  src/drivers/nodeSqlite.ts
 │  │  └─ test/
 │  ├─ content/                  # @ledgerlab/content — all original
 │  │  ├─ coa/                   # service.json, merchandiser.json, corporation.json
@@ -668,7 +668,7 @@ ledgerlab/
 | Step | Scope | Deliverables |
 |---|---|---|
 | **M0** | Monorepo scaffold + **engine core**: money, accounts, journal validation, ledger, TB (3 kinds), IS/RE/BS, closing | Code + unit and property tests. No UI yet |
-| **M1** | DB package: company-file schema/migrations, repositories, atomic posting, periods, audit log, backup/restore; seed COA | Tests on better-sqlite3 |
+| **M1** | DB package: company-file schema/migrations, repositories, atomic posting, periods, audit log, backup/restore; seed COA | Tests on node:sqlite |
 | **M2** | Desktop shell: Tauri + React, sidebar, company open/create, Journal, Ledger/T-accounts, TB, statements, light/dark, shortcuts, currency settings | Runnable app (Linux dev build verified here) |
 | **M3** | Learning framework: lessons, exercise runner, grader, progress tracker; content for Modules 1–3 | |
 | **M4** | Modules 4–5: adjusting wizard, worksheet, closing wizard; service practice set; Demo company 1 | |

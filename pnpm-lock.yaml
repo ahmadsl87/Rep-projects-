@@ -8,6 +8,41 @@ importers:
 
   .: {}
 
+  packages/content:
+    dependencies:
+      '@ledgerlab/engine':
+        specifier: workspace:*
+        version: link:../engine
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11))
+
+  packages/db:
+    dependencies:
+      '@ledgerlab/engine':
+        specifier: workspace:*
+        version: link:../engine
+    devDependencies:
+      '@ledgerlab/content':
+        specifier: workspace:*
+        version: link:../content
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11))
+
   packages/engine:
     devDependencies:
       '@types/node':

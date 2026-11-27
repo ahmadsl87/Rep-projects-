@@ -14,7 +14,7 @@
 import type { Chart } from './accounts';
 import { buildClosingEntries, type ClosingMethod } from './closing';
 import { errorIssue, type Issue } from './issues';
-import { validateEntry, type DraftEntry, type JournalLine, type PostedEntry, type ValidationResult } from './journal';
+import { reversalOf, validateEntry, voidBlocker, type DraftEntry, type PostedEntry, type ValidationResult } from './journal';
 import { findPeriod, type FiscalYear, type Period } from './periods';
 
 export interface AuditEvent {
@@ -130,19 +130,9 @@ export class Book {
   void(entryId: string, options: { date?: string; memo?: string } = {}): PostResult {
     const original = this.getEntry(entryId);
     if (!original) return { ok: false, errors: [errorIssue('BOOK_UNKNOWN_ENTRY', `No posted entry with id ${entryId}.`)], warnings: [] };
-    const fail = (message: string): PostResult => ({ ok: false, errors: [errorIssue('BOOK_CANNOT_VOID', message)], warnings: [] });
-    if (original.status === 'void') return fail(`Entry #${original.entryNo} has already been voided.`);
-    if (original.reversesEntryId !== undefined) return fail(`Entry #${original.entryNo} is itself a reversal and cannot be voided.`);
-    if (original.entryType === 'closing') return fail('Closing entries cannot be voided individually.');
-
-    const lines: JournalLine[] = original.lines.map((l) => ({ ...l, debit: l.credit, credit: l.debit }));
-    const draft: DraftEntry = {
-      date: options.date ?? original.date,
-      entryType: 'reversing',
-      memo: options.memo ?? `Void of entry #${original.entryNo}${original.memo ? `: ${original.memo}` : ''}`,
-      lines,
-      source: 'system',
-    };
+    const blocker = voidBlocker(original);
+    if (blocker) return { ok: false, errors: [errorIssue('BOOK_CANNOT_VOID', blocker)], warnings: [] };
+    const draft = reversalOf(original, options);
     const result = this.validate(draft);
     if (!result.ok) return { ok: false, errors: result.errors, warnings: result.warnings };
     const reversal = this.append(draft, { reversesEntryId: original.id });

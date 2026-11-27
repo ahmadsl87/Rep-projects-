@@ -40,7 +40,9 @@ export type IssueCode =
   | 'JE_CLOSING_PERMANENT_ACCOUNT'
   // book operations
   | 'BOOK_UNKNOWN_ENTRY'
-  | 'BOOK_CANNOT_VOID';
+  | 'BOOK_CANNOT_VOID'
+  // persistence
+  | 'DB_REJECTED';
 
 export interface Issue {
   code: IssueCode;

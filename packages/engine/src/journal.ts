@@ -57,6 +57,25 @@ export const dr = (accountId: string, amount: Minor, memo?: string): JournalLine
 export const cr = (accountId: string, amount: Minor, memo?: string): JournalLine =>
   memo === undefined ? { accountId, debit: 0, credit: amount } : { accountId, debit: 0, credit: amount, memo };
 
+/** The draft that voids `original`: same date by default, every debit and credit swapped. */
+export function reversalOf(original: PostedEntry, options: { date?: IsoDate; memo?: string } = {}): DraftEntry {
+  return {
+    date: options.date ?? original.date,
+    entryType: 'reversing',
+    memo: options.memo ?? `Void of entry #${original.entryNo}${original.memo ? `: ${original.memo}` : ''}`,
+    lines: original.lines.map((l) => ({ ...l, debit: l.credit, credit: l.debit })),
+    source: 'system',
+  };
+}
+
+/** Why a posted entry cannot be voided, or null if it can. */
+export function voidBlocker(entry: PostedEntry): string | null {
+  if (entry.status === 'void') return `Entry #${entry.entryNo} has already been voided.`;
+  if (entry.reversesEntryId !== undefined) return `Entry #${entry.entryNo} is itself a reversal and cannot be voided.`;
+  if (entry.entryType === 'closing') return 'Closing entries cannot be voided individually.';
+  return null;
+}
+
 export interface ValidationContext {
   chart: Chart;
   /** When provided, the entry date must fall in an open period. */
