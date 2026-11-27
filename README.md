@@ -22,6 +22,7 @@ A desktop financial accounting learning app that works like small-business accou
 | M2 | Desktop shell (Tauri + React): sidebar, company open/create, journal, ledger, statements | Done |
 | M3 | Learning framework: lessons, exercise runner, auto-grader, progress; content for Modules 1–3 | Done |
 | M4 | Modules 4–5: adjusting-entries wizard, worksheet, closing flow; service practice set | Done |
+| M6 | Module 7 financial assets: bank reconciliation, petty cash, allowance method and aging, notes, securities | Done |
 | M5 | Module 6 merchandising + forms (invoice, bill, receipt, payment, returns) with "Show me the entry"; Customers/Vendors/Inventory | Done |
 
 ## Development

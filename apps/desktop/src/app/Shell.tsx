@@ -13,6 +13,7 @@ import { useCompanyInfo, useLedgerData } from '../session/queries';
 import { useSession, useOpenSession } from '../session/SessionContext';
 import { parsePracticeRef } from '@ledgerlab/content';
 import { PracticePage } from '../features/practice/PracticePage';
+import { BankingPage } from '../features/banking/BankingPage';
 import { InventoryPage } from '../features/trade/InventoryPage';
 import { TradePage } from '../features/trade/TradePage';
 import { NAV, PRACTICE_NAV, type ViewId } from './nav';
@@ -100,6 +101,8 @@ export function Shell() {
         return <TradePage key="vendor" side="vendor" />;
       case 'inventory':
         return <InventoryPage />;
+      case 'banking':
+        return <BankingPage />;
       case 'practice':
         return practice ? (
           <PracticePage

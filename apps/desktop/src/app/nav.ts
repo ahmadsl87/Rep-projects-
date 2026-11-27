@@ -21,7 +21,7 @@ export const NAV: NavItem[] = [
   { id: 'vendors', icon: 'vendors' },
   { id: 'inventory', icon: 'inventory' },
   { id: 'fixedAssets', icon: 'assets', comingIn: 'M8' },
-  { id: 'banking', icon: 'banking', comingIn: 'M6' },
+  { id: 'banking', icon: 'banking' },
   { id: 'reports', icon: 'reports' },
   { id: 'learn', icon: 'learn' },
 ];

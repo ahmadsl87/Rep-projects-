@@ -15,6 +15,8 @@ import {
   unearnedEarned,
   type Account,
   type AdjustmentCalc,
+  formatMoney,
+  percentOfSales,
   type AdjustmentKind,
   type Chart,
   type Period,
@@ -30,8 +32,10 @@ import { useAccountLabel, useMoney } from '../../lib/format';
 import { useCompanyMutation } from '../../session/queries';
 import { useOpenSession } from '../../session/SessionContext';
 
+type WizardKind = AdjustmentKind | 'bad_debts';
+
 interface KindInfo {
-  kind: AdjustmentKind;
+  kind: WizardKind;
   title: string;
   hint: string;
   debit: string;
@@ -46,6 +50,7 @@ const KINDS: KindInfo[] = [
   { kind: 'accrued_revenue', title: 'Accrued revenue', hint: 'Work done but not yet billed', debit: 'Receivable', credit: 'Revenue' },
   { kind: 'accrued_expense', title: 'Accrued expense (wages)', hint: 'Cost incurred but not yet paid', debit: 'Expense', credit: 'Payable' },
   { kind: 'accrued_interest', title: 'Accrued interest', hint: 'Interest built up on a note payable', debit: 'Interest Expense', credit: 'Interest Payable' },
+  { kind: 'bad_debts', title: 'Bad debts (allowance method)', hint: 'Percentage of sales or aging of receivables', debit: 'Bad Debt Expense', credit: 'Allowance for Doubtful Accounts' },
 ];
 
 /** Find a likely account: by system role, then by name pattern, then by subtype. */
@@ -68,7 +73,7 @@ interface Form {
   n2: number; // months used / units delivered / months
 }
 
-function defaults(kind: AdjustmentKind, chart: Chart, balance: (id: string) => number): Form {
+function defaults(kind: WizardKind, chart: Chart, balance: (id: string) => number): Form {
   const f = (debit: string, credit: string, rest: Partial<Form> = {}): Form => ({ debit, credit, a: 0, b: 0, n1: 12, n2: 1, ...rest });
   switch (kind) {
     case 'prepaid_expired': {
@@ -93,6 +98,9 @@ function defaults(kind: AdjustmentKind, chart: Chart, balance: (id: string) => n
       return f(suggest(chart, { role: 'ar_control', subtypes: ['current_receivable'] }), suggest(chart, { subtypes: ['operating_revenue'] }));
     case 'accrued_expense':
       return f(suggest(chart, { name: /(Wages|Salaries)/i, subtypes: ['operating_expense'] }), suggest(chart, { name: /(Wages|Salaries).*Payable/i }) || suggest(chart, { subtypes: ['payroll_liability'] }), { n1: 1 });
+    case 'bad_debts':
+      // a: credit sales (n2 = 0) or required allowance (n2 = 1); n1: percentage
+      return f(suggest(chart, { name: /Bad Debt/i, subtypes: ['operating_expense'] }), suggest(chart, { name: /Allowance/i, subtypes: ['contra_asset'] }), { n1: 1, n2: 0 });
     case 'accrued_interest': {
       // The note payable with the largest balance is the one most likely to be accruing interest.
       const notes = chart.accounts.filter((a) => a.isActive && !a.isHeader && /Notes? Payable/i.test(a.name));
@@ -102,8 +110,20 @@ function defaults(kind: AdjustmentKind, chart: Chart, balance: (id: string) => n
   }
 }
 
-function compute(kind: AdjustmentKind, f: Form): AdjustmentCalc {
+function compute(kind: WizardKind, f: Form, allowanceCredit: number): AdjustmentCalc {
   switch (kind) {
+    case 'bad_debts': {
+      if (f.n2 === 0) {
+        const amount = percentOfSales(f.a, Math.round(f.n1 * 100));
+        return { amount, formula: `${formatMoney(f.a)} credit sales × ${f.n1}% = ${formatMoney(amount)}`, explanation: 'Percentage of sales: the estimate is the expense, whatever the allowance balance is.' };
+      }
+      const amount = f.a - allowanceCredit;
+      return {
+        amount,
+        formula: `${formatMoney(f.a)} required − ${allowanceCredit >= 0 ? `${formatMoney(allowanceCredit)} credit balance` : `(${formatMoney(-allowanceCredit)} debit balance)`} = ${formatMoney(amount)}`,
+        explanation: 'Aging: bring the allowance up to the balance the aging schedule requires.',
+      };
+    }
     case 'prepaid_expired':
       return prepaidExpired({ cost: f.a, totalMonths: f.n1, monthsUsed: f.n2 });
     case 'supplies_used':
@@ -133,12 +153,12 @@ export function AdjustmentsWizard({ chart, periods, entries }: { chart: Chart; p
     const t = totals.get(id);
     return t ? t.debit - t.credit : 0;
   };
-  const [kind, setKind] = useState<AdjustmentKind>('prepaid_expired');
+  const [kind, setKind] = useState<WizardKind>('prepaid_expired');
   const [form, setForm] = useState<Form>(() => defaults('prepaid_expired', chart, balance));
   const [posted, setPosted] = useState<{ entryNo: number } | null>(null);
   const info = KINDS.find((k) => k.kind === kind)!;
 
-  const choose = (k: AdjustmentKind) => {
+  const choose = (k: WizardKind) => {
     setKind(k);
     setForm(defaults(k, chart, balance));
     setPosted(null);
@@ -151,7 +171,7 @@ export function AdjustmentsWizard({ chart, periods, entries }: { chart: Chart; p
   let calc: AdjustmentCalc | null = null;
   let calcError: string | null = null;
   try {
-    calc = compute(kind, form);
+    calc = compute(kind, form, -balance(form.credit));
     if (calc.amount <= 0) calcError = 'The amount works out to zero. Check the inputs.';
   } catch (e) {
     calcError = e instanceof AdjustmentError ? e.message : 'Fill in the amounts.';
@@ -255,6 +275,24 @@ export function AdjustmentsWizard({ chart, periods, entries }: { chart: Chart; p
               <>
                 <label className="field"><span>Cost per day</span>{money(form.a, (a) => set({ a }), 'Cost per day')}</label>
                 <label className="field"><span>Days since last payment</span>{num(form.n1, (n1) => set({ n1 }), 'Days since last payment')}</label>
+              </>
+            )}
+            {kind === 'bad_debts' && (
+              <>
+                <label className="field"><span>Method</span>
+                  <select className="input" value={form.n2} onChange={(e) => set({ n2: Number(e.target.value), a: 0 })}>
+                    <option value={0}>Percentage of credit sales</option>
+                    <option value={1}>Aging of receivables (required balance)</option>
+                  </select>
+                </label>
+                {form.n2 === 0 ? (
+                  <>
+                    <label className="field"><span>Credit sales for the period</span>{money(form.a, (a) => set({ a }), 'Credit sales')}</label>
+                    <label className="field"><span>Estimated uncollectible (%)</span>{num(form.n1, (n1) => set({ n1 }), 'Uncollectible percentage', 0.1)}</label>
+                  </>
+                ) : (
+                  <label className="field"><span>Required allowance (from the aging schedule)</span>{money(form.a, (a) => set({ a }), 'Required allowance')}</label>
+                )}
               </>
             )}
             {kind === 'accrued_interest' && (

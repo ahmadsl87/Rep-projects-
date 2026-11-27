@@ -13,17 +13,19 @@ import { useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { formatDate, useMoney } from '../../lib/format';
 import { useCompanyInfo, useLedgerData } from '../../session/queries';
+import { AgingReport } from './AgingReport';
 
 type LedgerData = Awaited<ReturnType<import('@ledgerlab/db').CompanyFile['ledgerData']>>;
 import { Row, SectionRows, StatementFrame } from './StatementView';
 
-type Report = 'tb' | 'ws' | 'is' | 're' | 'bs';
+type Report = 'tb' | 'ws' | 'is' | 're' | 'bs' | 'ar';
 const REPORTS: [Report, string][] = [
   ['tb', 'Trial balance'],
   ['ws', 'Worksheet'],
   ['is', 'Income statement'],
   ['re', 'Retained earnings'],
   ['bs', 'Balance sheet'],
+  ['ar', 'A/R aging'],
 ];
 
 export function ReportsPage() {
@@ -89,6 +91,7 @@ export function ReportsPage() {
       {to && from && report === 'ws' && <WorksheetReport data={data} company={info.name} from={from} to={to} />}
       {to && from && report === 'is' && <IncomeStatementReport data={data} company={info.name} from={from} to={to} format={isFormat} />}
       {to && from && report === 're' && <RetainedEarningsReport data={data} company={info.name} from={from} to={to} />}
+      {to && report === 'ar' && <AgingReport company={info.name} asOf={to} />}
       {to && report === 'bs' && <BalanceSheetReport data={data} company={info.name} asOf={to} />}
     </div>
   );

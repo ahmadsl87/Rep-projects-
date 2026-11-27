@@ -18,3 +18,4 @@ export * from './worksheet';
 export * from './inventory';
 export * from './terms';
 export * from './documents';
+export * from './financialAssets';

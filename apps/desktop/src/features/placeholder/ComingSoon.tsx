@@ -5,7 +5,6 @@ import { Icon } from '../../components/Icon';
 
 const PLANS: Partial<Record<ViewId, { module: string; items: string[] }>> = {
   fixedAssets: { module: 'Module 9 (plant and intangible assets)', items: ['Fixed-asset register', 'Straight-line, units-of-output and declining-balance depreciation', 'Disposals, impairment and amortization'] },
-  banking: { module: 'Module 7 (financial assets)', items: ['Bank reconciliation', 'Petty cash', 'Marketable securities'] },
 };
 
 export function ComingSoon({ view }: { view: ViewId }) {

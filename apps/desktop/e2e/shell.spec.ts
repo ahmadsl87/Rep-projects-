@@ -29,13 +29,13 @@ test('chart of accounts: add an account and use it', async ({ page }) => {
   await openDemo(page);
   await page.getByRole('tab', { name: 'Chart of accounts' }).click();
   await page.getByRole('button', { name: 'New account' }).click();
-  await page.getByLabel('Account number').fill('6120');
+  await page.getByLabel('Account number').fill('6130');
   await page.getByLabel('Name', { exact: true }).fill('Grooming Shampoo Expense');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('cell', { name: /Grooming Shampoo Expense/ })).toBeVisible();
   await page.getByRole('button', { name: 'New account' }).click();
-  await page.getByLabel('Account number').fill('6120');
+  await page.getByLabel('Account number').fill('6130');
   await page.getByLabel('Name', { exact: true }).fill('Duplicate');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('dialog')).toContainText('6120 is used more than once');
+  await expect(page.getByRole('dialog')).toContainText('6130 is used more than once');
 });

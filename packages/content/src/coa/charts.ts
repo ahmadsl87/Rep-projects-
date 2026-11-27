@@ -31,6 +31,7 @@ const CORE: Seed[] = [
     contraOfId: 'accounts_receivable',
     description: 'Estimate of receivables that will not be collected (contra asset).',
   }),
+  a('notes_receivable', '1230', 'Notes Receivable', 'current_receivable', { description: 'Written promises from customers or others to pay a sum, usually with interest.' }),
   a('interest_receivable', '1250', 'Interest Receivable', 'current_receivable'),
   a('supplies', '1300', 'Supplies', 'prepaid', { description: 'Supplies on hand, not yet used.' }),
   a('prepaid_insurance', '1350', 'Prepaid Insurance', 'prepaid', { description: 'Insurance paid in advance for future periods.' }),
@@ -76,7 +77,9 @@ const CORE: Seed[] = [
   a('bad_debt_expense', '6080', 'Bad Debt Expense', 'operating_expense'),
   a('payroll_tax_expense', '6090', 'Payroll Tax Expense', 'operating_expense'),
   a('repairs_expense', '6100', 'Repairs and Maintenance Expense', 'operating_expense'),
+  a('bank_charges', '6120', 'Bank Service Charges', 'operating_expense'),
   a('misc_expense', '6900', 'Miscellaneous Expense', 'operating_expense'),
+  a('cash_short_over', '6950', 'Cash Short and Over', 'operating_expense', { description: 'Small differences found when counting cash funds (a debit balance is a shortage).' }),
   a('interest_expense', '7010', 'Interest Expense', 'other_expense'),
   a('gain_on_disposal', '7100', 'Gain on Disposal of Assets', 'gain'),
   a('loss_on_disposal', '7200', 'Loss on Disposal of Assets', 'loss'),
@@ -115,6 +118,8 @@ const MERCH_ONLY: Seed[] = [
 ];
 
 const CORPORATE_ONLY: Seed[] = [
+  a('short_term_investments', '1100', 'Short-term Investments', 'short_term_investment', { description: 'Marketable securities held as a temporary use of idle cash, at fair value.' }),
+  a('unrealized_gain_loss', '7300', 'Unrealized Holding Gain or Loss', 'gain', { description: 'Change in fair value of equity and trading securities still held (net income).' }),
   a('dividends_payable', '2280', 'Dividends Payable', 'current_liability'),
   a('bonds_payable', '2700', 'Bonds Payable', 'long_term_liability'),
   a('discount_on_bonds', '2710', 'Discount on Bonds Payable', 'contra_liability', {

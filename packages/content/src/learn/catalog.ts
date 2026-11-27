@@ -9,6 +9,7 @@ import { M3_EXERCISES, M3_LESSONS } from './m3';
 import { M4_EXERCISES, M4_LESSONS } from './m4';
 import { M5_EXERCISES, M5_LESSONS } from './m5';
 import { M6_EXERCISES, M6_LESSONS } from './m6';
+import { M7_EXERCISES, M7_LESSONS } from './m7';
 import { SERVICE_MONTH } from './practiceSet';
 import type { Exercise, LearnModule } from './types';
 
@@ -86,7 +87,16 @@ export const MODULES: LearnModule[] = [
     lessons: M6_LESSONS,
     exercises: M6_EXERCISES,
   },
-  planned('m7', '7', 'Financial assets', 'Cash, bank reconciliation, petty cash, marketable securities, receivables and notes.', ['Bank reconciliation', 'Allowance method'], 'M6'),
+  {
+    id: 'm7',
+    number: '7',
+    title: 'Financial assets',
+    summary: 'Cash and internal control, bank reconciliations, petty cash, receivables and the allowance method, notes receivable and marketable securities.',
+    chapter: '7',
+    topics: ['Bank reconciliation', 'Petty cash', 'Allowance method', 'Aging', 'Notes receivable', 'Securities'],
+    lessons: M7_LESSONS,
+    exercises: M7_EXERCISES,
+  },
   planned('m8', '8', 'Inventories and cost of goods sold', 'Specific identification, FIFO, LIFO and average cost; lower of cost or NRV; inventory errors.', ['Cost flow methods', 'LCNRV'], 'M7'),
   planned('m9', '9', 'Plant and intangible assets', 'Capitalization, depreciation methods, disposals, impairment and amortization.', ['Depreciation', 'Disposals'], 'M8'),
   planned('m10', '10', 'Liabilities', 'Current liabilities, payroll, notes, bonds, leases and contingencies.', ['Bonds', 'Payroll'], 'M9'),
