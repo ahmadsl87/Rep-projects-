@@ -56,11 +56,15 @@ describe('backup and restore', () => {
     const dir = tempDir();
     const junk = join(dir, 'junk.llco');
     writeFileSync(junk, 'this is not a database at all, just text pretending to be one'.repeat(100));
+    const driver = new NodeSqliteDriver(junk, { readOnly: true });
     const report = await (async () => {
       try {
-        return await inspectCompanyFile(new NodeSqliteDriver(junk, { readOnly: true }));
+        return await inspectCompanyFile(driver);
       } catch (e) {
         return { ok: false, problems: [String(e)] };
+      } finally {
+        // Windows cannot delete a file that is still open.
+        await driver.close();
       }
     })();
     expect(report.ok).toBe(false);
