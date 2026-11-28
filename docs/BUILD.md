@@ -73,6 +73,8 @@ Run these from `apps/desktop`.
 ## Code signing
 
 ### macOS (Developer ID + notarization)
+Without a Developer ID, builds are **ad-hoc signed** (`bundle.macOS.signingIdentity: "-"` in `tauri.conf.json`). Apple Silicon Macs require at least this; without it, a downloaded app is reported as "damaged". An ad-hoc signed download still shows a Gatekeeper warning the first time. The user opens it via right-click → Open, or System Settings → Privacy & Security → **Open Anyway**. When the `APPLE_SIGNING_IDENTITY` secret is set, it replaces the ad-hoc identity.
+
 Unsigned apps are blocked by Gatekeeper on other Macs. The user has to right-click the app, choose Open, or allow it in System Settings → Privacy & Security.
 
 To distribute properly:
