@@ -20,12 +20,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # One universal installer that runs on Apple Silicon and Intel Macs.
           - platform: macos-latest
-            args: --target aarch64-apple-darwin
-            rust_targets: aarch64-apple-darwin
-          - platform: macos-latest
-            args: --target x86_64-apple-darwin
-            rust_targets: x86_64-apple-darwin
+            args: --target universal-apple-darwin
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
           - platform: windows-latest
             args: ''
             rust_targets: ''
@@ -89,13 +87,13 @@ jobs:
           args: ${{ matrix.args }}
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           releaseName: LedgerLab ${{ github.ref_type == 'tag' && github.ref_name || 'development build' }}
-          releaseBody: Installers for macOS (Apple Silicon and Intel), Windows and Linux. See docs/BUILD.md for verification and signing notes.
+          releaseBody: Installers for macOS (one universal file for Apple Silicon and Intel), Windows and Linux. See docs/BUILD.md for verification and signing notes.
           releaseDraft: true
           prerelease: false
       - name: Keep the installers as workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ledgerlab-${{ matrix.platform }}-${{ matrix.rust_targets || 'native' }}
+          name: ${{ startsWith(matrix.platform, 'macos') && 'LedgerLab-macOS-universal' || startsWith(matrix.platform, 'windows') && 'LedgerLab-Windows' || 'LedgerLab-Linux' }}
           path: |
             apps/desktop/src-tauri/target/**/release/bundle/dmg/*.dmg
             apps/desktop/src-tauri/target/**/release/bundle/macos/*.app.tar.gz
